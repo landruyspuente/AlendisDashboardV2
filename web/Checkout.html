@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Alendis · Checkout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"/>
+<style>
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+:root {
+  --bg:#F4F5F7; --surface:#FFFFFF; --panel:#FBFBFC;
+  --border:rgba(0,0,0,0.08); --border-strong:rgba(0,0,0,0.14); --field-border:#D7DAE0;
+  --text-1:#0E1320; --text-2:#3F4654; --text-3:#6B7280; --text-dis:#9CA3AF;
+  --ink:#0A0A0A;
+  --info-500:#0EA5E9; --info-600:#0C8ECB;
+  --ai-500:#8B5CF6; --ai-600:#7C3AED;
+  --success-600:#1B9047; --success-bg:rgba(34,197,94,0.1);
+  --r-sm:6px; --r-md:8px; --r-lg:12px; --r-xl:16px; --r-2xl:20px;
+  --font-sans:"Inter",-apple-system,sans-serif;
+  --font-metric:"Space Grotesk","Inter",sans-serif;
+}
+html,body { min-height:100%; background:var(--surface); font-family:var(--font-sans); color:var(--text-1); -webkit-font-smoothing:antialiased; }
+
+.page { display:grid; grid-template-columns:1fr 1fr; min-height:100vh; }
+
+/* ── LEFT: order summary ────────────────────────────────── */
+.left { background:var(--panel); border-right:1px solid var(--border); display:flex; justify-content:flex-end; }
+.left-inner { width:100%; max-width:460px; padding:40px 48px 56px; }
+
+.brandrow { display:flex; align-items:center; gap:12px; margin-bottom:40px; }
+.brandrow .back { width:30px; height:30px; border-radius:50%; border:1px solid var(--border); background:var(--surface); display:flex; align-items:center; justify-content:center; color:var(--text-3); cursor:pointer; flex-shrink:0; text-decoration:none; transition:border-color 120ms,color 120ms; }
+.brandrow .back:hover { border-color:var(--border-strong); color:var(--text-1); }
+.brandrow .logo { height:26px; }
+
+.summary-label { font:500 15px/1.4 var(--font-sans); color:var(--text-2); margin-bottom:8px; }
+.summary-price { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
+.summary-amount { font:700 44px/1 var(--font-metric); letter-spacing:-1.5px; color:var(--text-1); font-variant-numeric:tabular-nums; }
+.summary-cad { font:500 14px/1.2 var(--font-sans); color:var(--text-3); }
+.summary-then { font:400 13.5px/1.5 var(--font-sans); color:var(--text-3); margin-bottom:24px; }
+.summary-then b { color:var(--text-2); font-weight:600; }
+
+/* Currency toggle */
+.cur-toggle { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+.cur-btn { display:flex; align-items:center; justify-content:center; gap:9px; padding:13px; border-radius:var(--r-lg); border:1.5px solid var(--field-border); background:var(--surface); font:600 14px/1 var(--font-sans); color:var(--text-2); cursor:pointer; transition:border-color 120ms, box-shadow 120ms, color 120ms; }
+.cur-btn:hover { border-color:var(--text-3); }
+.cur-btn.active { border-color:var(--ink); color:var(--text-1); box-shadow:0 0 0 1px var(--ink); }
+.cur-flag { width:22px; height:16px; border-radius:3px; flex-shrink:0; display:block; }
+.cur-hint { font:400 12px/1.5 var(--font-sans); color:var(--text-dis); margin-bottom:30px; }
+
+/* Line items */
+.lines { border-top:1px solid var(--border); padding-top:22px; }
+.line { display:flex; gap:16px; padding:14px 0; }
+.line-thumb { width:46px; height:46px; border-radius:var(--r-lg); flex-shrink:0; background:linear-gradient(135deg,#1F1147,#3B1E6E); display:flex; align-items:center; justify-content:center; }
+.line-thumb img { width:24px; height:24px; object-fit:contain; }
+.line-main { flex:1; min-width:0; }
+.line-top { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+.line-name { font:600 14.5px/1.3 var(--font-sans); color:var(--text-1); }
+.line-amt { font:600 14.5px/1.3 var(--font-metric); color:var(--text-1); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.line-cad { font:400 12.5px/1.4 var(--font-sans); color:var(--text-3); margin-top:3px; }
+.line-feats { margin:10px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px; }
+.line-feats li { display:flex; align-items:flex-start; gap:8px; font:400 12.5px/1.45 var(--font-sans); color:var(--text-2); }
+.line-feats svg { flex-shrink:0; margin-top:2px; color:var(--success-600); }
+
+.totrow { display:flex; align-items:center; justify-content:space-between; padding:11px 0; font:400 14px/1.3 var(--font-sans); color:var(--text-2); }
+.totrow.save { color:var(--success-600); font-weight:500; }
+.totrow .v { font:500 14px/1.3 var(--font-metric); font-variant-numeric:tabular-nums; }
+.totrow.save .v { font-weight:600; }
+.lines-div { height:1px; background:var(--border); margin:6px 0; }
+.totrow.grand { border-top:1px solid var(--border-strong); margin-top:6px; padding-top:18px; }
+.totrow.grand .k { font:700 16px/1.3 var(--font-sans); color:var(--text-1); }
+.totrow.grand .v { font:700 18px/1.3 var(--font-metric); color:var(--text-1); }
+
+.trust { display:flex; align-items:center; gap:8px; margin-top:26px; font:400 12px/1.4 var(--font-sans); color:var(--text-dis); }
+.trust svg { color:var(--success-600); flex-shrink:0; }
+
+/* ── Trial timeline ─────────────────────────────── */
+.timeline { margin-top:24px; padding:18px 18px 6px; border:1px solid var(--border); border-radius:var(--r-xl); background:var(--surface); }
+.timeline-title { font:700 13px/1.2 var(--font-sans); color:var(--text-1); margin-bottom:14px; display:flex; align-items:center; gap:7px; }
+.timeline-title svg { color:var(--ai-600); }
+.tl-step { display:flex; gap:13px; position:relative; padding-bottom:16px; }
+.tl-step:last-child { padding-bottom:6px; }
+.tl-rail { position:absolute; left:8px; top:18px; bottom:0; width:2px; background:var(--border); }
+.tl-step:last-child .tl-rail { display:none; }
+.tl-dot { width:18px; height:18px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; z-index:1; }
+.tl-dot.now { background:var(--ai-500); color:#fff; }
+.tl-dot.mid { background:rgba(14,165,233,0.15); color:var(--info-600); }
+.tl-dot.end { background:var(--bg); color:var(--text-3); border:1.5px solid var(--field-border); }
+.tl-tx b { font:600 13px/1.3 var(--font-sans); color:var(--text-1); display:block; }
+.tl-tx span { font:400 12px/1.45 var(--font-sans); color:var(--text-3); }
+.tl-when { font:600 11.5px/1.3 var(--font-metric); color:var(--text-2); white-space:nowrap; margin-left:auto; }
+
+/* ── RIGHT: payment ─────────────────────────────────────── */
+.right { background:var(--surface); display:flex; justify-content:flex-start; }
+.right-inner { width:100%; max-width:460px; padding:40px 48px 56px; }
+
+.express { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:8px; }
+.exp-btn { height:48px; border-radius:var(--r-lg); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font:600 15px/1 var(--font-sans); transition:opacity 150ms; }
+.exp-btn:hover { opacity:0.88; }
+.exp-apple { background:#000; color:#fff; }
+.exp-link { background:#00D66F; color:#011E0E; }
+.exp-foot { font:400 11.5px/1.4 var(--font-sans); color:var(--text-dis); text-align:center; margin-bottom:22px; }
+
+.divider { display:flex; align-items:center; gap:14px; margin:6px 0 26px; }
+.divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--border); }
+.divider span { font:600 11px/1 var(--font-sans); letter-spacing:1px; text-transform:uppercase; color:var(--text-dis); }
+
+.sec-title { font:700 16px/1.2 var(--font-sans); color:var(--text-1); margin-bottom:14px; letter-spacing:-0.2px; }
+.field-group { margin-bottom:24px; }
+label.flbl { display:block; font:500 13px/1 var(--font-sans); color:var(--text-2); margin-bottom:7px; }
+.input { width:100%; height:46px; padding:0 14px; border:1px solid var(--field-border); border-radius:var(--r-lg); background:var(--surface); font:400 14.5px/1 var(--font-sans); color:var(--text-1); outline:none; transition:border-color 150ms, box-shadow 150ms; }
+.input::placeholder { color:var(--text-dis); }
+.input:focus { border-color:var(--ai-500); box-shadow:0 0 0 3px rgba(139,92,246,0.14); }
+
+/* Payment method radio cards */
+.pm-card { border:1px solid var(--field-border); border-radius:var(--r-lg); overflow:hidden; margin-bottom:12px; transition:border-color 150ms, box-shadow 150ms; }
+.pm-card.sel { border-color:var(--ai-500); box-shadow:0 0 0 1px var(--ai-500); }
+.pm-head { display:flex; align-items:center; gap:11px; padding:15px 16px; cursor:pointer; }
+.pm-radio { width:18px; height:18px; border-radius:50%; border:2px solid var(--field-border); flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:border-color 150ms; }
+.pm-card.sel .pm-radio { border-color:var(--ai-500); }
+.pm-card.sel .pm-radio::after { content:''; width:9px; height:9px; border-radius:50%; background:var(--ai-500); }
+.pm-icon { color:var(--text-2); display:flex; align-items:center; flex-shrink:0; }
+.pm-name { font:600 14px/1 var(--font-sans); color:var(--text-1); flex:1; }
+.pm-brands { display:flex; align-items:center; gap:5px; }
+.brandcard { height:20px; width:30px; border-radius:4px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font:700 8px/1 var(--font-sans); letter-spacing:-0.3px; background:var(--surface); overflow:hidden; }
+
+.pm-body { padding:2px 16px 18px; display:none; }
+.pm-card.sel .pm-body { display:block; }
+.card-field { border:1px solid var(--field-border); border-radius:var(--r-lg); overflow:hidden; }
+.card-row1 { position:relative; display:flex; align-items:center; }
+.card-row1 .input { border:none; border-radius:0; height:46px; box-shadow:none; }
+.card-row1 .input:focus { box-shadow:none; }
+.card-brands-inline { position:absolute; right:12px; display:flex; gap:4px; pointer-events:none; }
+.card-row2 { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--field-border); }
+.card-row2 .input { border:none; border-radius:0; height:46px; box-shadow:none; }
+.card-row2 .input:focus { box-shadow:none; }
+.card-row2 > div:first-child { border-right:1px solid var(--field-border); }
+.select-wrap { position:relative; }
+.select-wrap select { width:100%; height:46px; padding:0 36px 0 14px; border:1px solid var(--field-border); border-radius:var(--r-lg); background:var(--surface); font:400 14.5px/1 var(--font-sans); color:var(--text-1); outline:none; appearance:none; -webkit-appearance:none; cursor:pointer; transition:border-color 150ms, box-shadow 150ms; }
+.select-wrap select:focus { border-color:var(--ai-500); box-shadow:0 0 0 3px rgba(139,92,246,0.14); }
+.select-wrap::after { content:''; pointer-events:none; position:absolute; right:14px; top:50%; transform:translateY(-50%); width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-top:5px solid var(--text-3); }
+
+/* Save info */
+.save-row { display:flex; gap:12px; align-items:flex-start; border:1px solid var(--field-border); border-radius:var(--r-lg); padding:14px 16px; margin:6px 0 24px; }
+.save-check { width:20px; height:20px; border-radius:5px; border:1.5px solid var(--field-border); flex-shrink:0; cursor:pointer; display:flex; align-items:center; justify-content:center; margin-top:1px; transition:background 120ms, border-color 120ms; }
+.save-check.on { background:var(--ai-500); border-color:var(--ai-500); color:#fff; }
+.save-tx b { font:600 13.5px/1.4 var(--font-sans); color:var(--text-1); display:block; }
+.save-tx span { font:400 12px/1.5 var(--font-sans); color:var(--text-3); }
+
+.pay-btn { width:100%; height:50px; border-radius:var(--r-lg); border:none; background:var(--ink); color:#fff; font:600 15px/1 var(--font-sans); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:opacity 150ms; }
+.pay-btn:hover { opacity:0.88; }
+.legal { font:400 11.5px/1.6 var(--font-sans); color:var(--text-dis); text-align:center; margin-top:16px; }
+.legal a { color:var(--text-3); text-decoration:underline; }
+
+@media (max-width:920px) {
+  .page { grid-template-columns:1fr; }
+  .left { border-right:none; border-bottom:1px solid var(--border); justify-content:center; }
+  .right { justify-content:center; }
+  .left-inner, .right-inner { max-width:520px; padding:32px 24px 40px; }
+}
+* { scrollbar-width:thin; scrollbar-color:rgba(0,0,0,0.12) transparent; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── LEFT ──────────────────────────────────────────── -->
+  <div class="left">
+    <div class="left-inner">
+      <div class="brandrow">
+        <a class="back" href="Subscription.html" title="Back to plans">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        </a>
+        <img class="logo" src="../assets/brand/logo-black.svg" alt="Alendis"/>
+      </div>
+
+      <div class="summary-label" id="sum-label">Subscribe to Alendis Pro · Monthly</div>
+      <div class="summary-price">
+        <span class="summary-amount" id="sum-amount">€26.90</span>
+        <span class="summary-cad" id="sum-cad">per month</span>
+      </div>
+      <div class="summary-then" id="sum-then">Billed monthly. Renews automatically — cancel anytime.</div>
+
+      <!-- Currency: EUR / USD only -->
+      <div class="cur-toggle">
+        <button class="cur-btn active" id="cur-eur" onclick="setCurrency('eur')">
+          <svg class="cur-flag" viewBox="0 0 22 16"><rect width="22" height="16" rx="2" fill="#0A3A9B"/><g fill="#FFD83D"><circle cx="11" cy="3.4" r="0.9"/><circle cx="11" cy="12.6" r="0.9"/><circle cx="6.4" cy="8" r="0.9"/><circle cx="15.6" cy="8" r="0.9"/><circle cx="7.9" cy="4.6" r="0.9"/><circle cx="14.1" cy="4.6" r="0.9"/><circle cx="7.9" cy="11.4" r="0.9"/><circle cx="14.1" cy="11.4" r="0.9"/></g></svg>
+          EUR
+        </button>
+        <button class="cur-btn" id="cur-usd" onclick="setCurrency('usd')">
+          <svg class="cur-flag" viewBox="0 0 22 16"><rect width="22" height="16" rx="2" fill="#fff"/><g fill="#B22234"><rect width="22" height="1.23" y="0"/><rect width="22" height="1.23" y="2.46"/><rect width="22" height="1.23" y="4.92"/><rect width="22" height="1.23" y="7.38"/><rect width="22" height="1.23" y="9.84"/><rect width="22" height="1.23" y="12.3"/><rect width="22" height="1.23" y="14.77"/></g><rect width="9" height="8.6" fill="#3C3B6E"/></svg>
+          USD
+        </button>
+      </div>
+      <div class="cur-hint">Choose your billing currency. Your bank's exchange rate may apply if it differs.</div>
+
+      <!-- Line items -->
+      <div class="lines">
+        <div class="line">
+          <div class="line-thumb">
+            <img src="../assets/brand/icon-white.svg" alt=""/>
+          </div>
+          <div class="line-main">
+            <div class="line-top">
+              <span class="line-name" id="li-name">Alendis Pro · Monthly</span>
+              <span class="line-amt" id="li-amt">€26.90</span>
+            </div>
+            <div class="line-cad" id="li-cad">Billed monthly</div>
+            <ul class="line-feats" id="li-feats">
+              <li><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>50 AI gait analyses per month</li>
+              <li><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Full Movement Health &amp; performance metrics</li>
+              <li><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Up to 10 horse profiles, history &amp; reports</li>
+              <li id="li-feat-stream"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Full VOD catalog included</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="lines-div"></div>
+
+        <div class="totrow"><span class="k">Subtotal</span><span class="v" id="t-sub">€26.90</span></div>
+        <div class="totrow save" id="t-saverow" style="display:none"><span class="k">Annual discount</span><span class="v" id="t-save">−€23.80</span></div>
+        <div class="totrow"><span class="k">Tax</span><span class="v">Calculated at payment</span></div>
+        <div class="totrow grand"><span class="k">Total due today</span><span class="v" id="t-total">€26.90</span></div>
+      </div>
+
+      <div class="trust">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span id="trust-tx">Secured by Stripe · 14-day money-back guarantee</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT ─────────────────────────────────────────── -->
+  <div class="right">
+    <div class="right-inner">
+
+      <!-- Express checkout -->
+      <div class="express">
+        <button class="exp-btn exp-apple" onclick="payNow()">
+          <svg width="40" height="20" viewBox="0 0 40 20" fill="currentColor"><path d="M7.3 5.4c.5-.6.8-1.4.7-2.2-.7 0-1.6.5-2.1 1.1-.5.5-.9 1.3-.7 2.1.8.1 1.6-.4 2.1-1zM8 6.6c-1.2-.1-2.2.7-2.7.7-.6 0-1.4-.6-2.3-.6-1.2 0-2.3.7-2.9 1.8-1.2 2.1-.3 5.3.9 7 .6.8 1.3 1.8 2.2 1.7.9 0 1.2-.6 2.3-.6 1.1 0 1.3.6 2.3.5 1-.1 1.6-.8 2.2-1.7.4-.6.7-1.2.9-1.9-1.9-.7-2.2-3.4-.3-4.5-.6-.8-1.5-1.3-2.3-1.4z"/><text x="14" y="15" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="currentColor">Pay</text></svg>
+        </button>
+        <button class="exp-btn exp-link" onclick="payNow()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 18 12 8 19"/></svg>
+          <span style="font-weight:700;margin-left:6px;font-size:16px;">link</span>
+        </button>
+      </div>
+      <div class="exp-foot">Instant, secure checkout with your saved details</div>
+
+      <div class="divider"><span>or pay with card</span></div>
+
+      <!-- Contact -->
+      <div class="field-group">
+        <div class="sec-title">Contact information</div>
+        <label class="flbl" for="email">Email</label>
+        <input class="input" id="email" type="email" placeholder="you@example.com" value="sigurdur@alendis.is"/>
+      </div>
+
+      <!-- Payment method -->
+      <div class="field-group">
+        <div class="sec-title">Payment method</div>
+
+        <!-- Card -->
+        <div class="pm-card sel" id="pm-card" onclick="selectPM('card')">
+          <div class="pm-head">
+            <span class="pm-radio"></span>
+            <span class="pm-icon">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </span>
+            <span class="pm-name">Card</span>
+            <span class="pm-brands">
+              <span class="brandcard" style="color:#1A1F71">VISA</span>
+              <span class="brandcard" style="color:#EB001B">MC</span>
+              <span class="brandcard" style="color:#006FCF">AMEX</span>
+            </span>
+          </div>
+          <div class="pm-body" onclick="event.stopPropagation()">
+            <label class="flbl">Card information</label>
+            <div class="card-field">
+              <div class="card-row1">
+                <input class="input" placeholder="1234 1234 1234 1234" inputmode="numeric"/>
+                <span class="card-brands-inline">
+                  <span class="brandcard" style="color:#1A1F71">VISA</span>
+                  <span class="brandcard" style="color:#EB001B">MC</span>
+                </span>
+              </div>
+              <div class="card-row2">
+                <div><input class="input" placeholder="MM / YY" inputmode="numeric"/></div>
+                <div><input class="input" placeholder="CVC" inputmode="numeric"/></div>
+              </div>
+            </div>
+
+            <label class="flbl" style="margin-top:16px;">Cardholder name</label>
+            <input class="input" placeholder="Full name on card"/>
+
+            <label class="flbl" style="margin-top:16px;">Country or region</label>
+            <div class="select-wrap">
+              <select id="country">
+                <option selected>Iceland</option>
+                <option>Norway</option>
+                <option>Sweden</option>
+                <option>Denmark</option>
+                <option>Germany</option>
+                <option>Netherlands</option>
+                <option>United Kingdom</option>
+                <option>United States</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Pay -->
+        <div class="pm-card" id="pm-gpay" onclick="selectPM('gpay')">
+          <div class="pm-head">
+            <span class="pm-radio"></span>
+            <span class="pm-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M21.6 12.2c0-.6-.1-1.2-.2-1.8H12v3.4h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.1z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 .9-3.4.9-2.6 0-4.8-1.7-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC04" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.7 9.4 6 12 6z"/></svg>
+            </span>
+            <span class="pm-name">Google Pay</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Save info -->
+      <div class="save-row" onclick="toggleSave()">
+        <span class="save-check on" id="save-check">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </span>
+        <div class="save-tx">
+          <b>Save my information for faster checkout</b>
+          <span>Securely pay on Alendis and anywhere Link is accepted.</span>
+        </div>
+      </div>
+
+      <button class="pay-btn" onclick="payNow()">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span id="pay-label">Subscribe · €26.90</span>
+      </button>
+      <div class="legal" id="legal-tx">By subscribing, you authorise Alendis to charge you according to the terms until you cancel. See our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── Plan + currency model ──────────────────────────────── */
+const PLANS = {
+  monthly: {
+    label: 'Subscribe to Alendis Pro · Monthly',
+    name:  'Alendis Pro · Monthly',
+    cadShort: 'per month',
+    cad: 'Billed monthly',
+    then: 'Billed monthly. Renews automatically — cancel anytime.',
+    stream: 'Full VOD catalog included',
+    save: false,
+    price: { eur: 26.90, usd: 29.05 },
+  },
+  yearly: {
+    label: 'Subscribe to Alendis Pro · Yearly',
+    name:  'Alendis Pro · Yearly',
+    cadShort: 'per year',
+    cad: 'Billed once a year',
+    then: 'Billed annually. Renews automatically — cancel anytime.',
+    stream: 'Live events + full VOD catalog included',
+    save: true,
+    price:    { eur: 299.00, usd: 322.92 },
+    fullPrice:{ eur: 322.80, usd: 348.62 },
+  },
+};
+const SYM = { eur: '€', usd: '$' };
+
+let currency = 'eur';
+const params = new URLSearchParams(location.search);
+const pv = params.get('plan');
+let planKey = (pv === 'yearly') ? pv : 'monthly';
+
+function fmt(n) {
+  return SYM[currency] + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function render() {
+  const p = PLANS[planKey];
+  const amt = p.price[currency];
+
+  document.getElementById('sum-label').textContent = p.label;
+  document.getElementById('sum-amount').textContent = fmt(amt);
+  document.getElementById('sum-cad').textContent = p.cadShort;
+  document.getElementById('sum-then').textContent = p.then;
+
+  document.getElementById('li-name').textContent = p.name;
+  document.getElementById('li-amt').textContent = fmt(amt);
+  document.getElementById('li-cad').textContent = p.cad;
+  document.getElementById('li-feat-stream').lastChild.textContent = p.stream;
+
+  const f0 = document.querySelector('#li-feats li:nth-child(1)');
+  if (f0) f0.lastChild.textContent = '50 AI gait analyses per month';
+
+  document.getElementById('t-sub').textContent = fmt(p.save ? p.fullPrice[currency] : amt);
+  const saveRow = document.getElementById('t-saverow');
+  if (p.save) {
+    saveRow.style.display = 'flex';
+    document.getElementById('t-save').textContent = '−' + fmt(p.fullPrice[currency] - amt);
+  } else {
+    saveRow.style.display = 'none';
+  }
+  document.getElementById('t-total').textContent = fmt(amt);
+
+  document.getElementById('pay-label').textContent = 'Subscribe · ' + fmt(amt);
+  document.getElementById('trust-tx').textContent = 'Secured by Stripe · 14-day money-back guarantee';
+  document.getElementById('legal-tx').innerHTML = 'By subscribing, you authorise Alendis to charge you according to the terms until you cancel. See our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.';
+
+  document.getElementById('cur-eur').classList.toggle('active', currency === 'eur');
+  document.getElementById('cur-usd').classList.toggle('active', currency === 'usd');
+}
+
+function setCurrency(c) { currency = c; render(); }
+
+function selectPM(which) {
+  document.getElementById('pm-card').classList.toggle('sel', which === 'card');
+  document.getElementById('pm-gpay').classList.toggle('sel', which === 'gpay');
+}
+
+let saveOn = true;
+function toggleSave() {
+  saveOn = !saveOn;
+  document.getElementById('save-check').classList.toggle('on', saveOn);
+}
+
+function payNow() {
+  const p = PLANS[planKey];
+  alert('Processing ' + p.name + ' · ' + fmt(p.price[currency]) + ' (' + currency.toUpperCase() + ')');
+}
+
+render();
+</script>
+</body>
+</html>

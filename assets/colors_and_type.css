@@ -1,0 +1,276 @@
+/* ==========================================================================
+   Alendis Design System — Colors & Typography tokens
+   Source of truth: DESIGN.md (derived from Figma "Alendis Style Guide")
+   Dual-mode (Light + Dark). Default = Dark (the brand signature).
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+@font-face {
+  font-family: 'Inter';
+  src: url('fonts/Inter.ttf') format('truetype-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('fonts/Inter-Italic.ttf') format('truetype-variations');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* -- Neutral scale (primary palette) ----------------------------------- */
+  --neutral-100: #FCFCFC;
+  --neutral-200: #FAFAFA;
+  --neutral-300: #BFBFBF;
+  --neutral-400: #8D8D8D;
+  --neutral-500: #525252;
+  --neutral-600: #3F3F3F;
+  --neutral-700: #2E2E2E;
+  --neutral-800: #1F1F1F;
+  --neutral-900: #111111;
+  --neutral-950: #0A0A0A;
+
+  /* -- Slate (UI chrome, sidebars, headers) ------------------------------ */
+  --slate-100: #F3F4F6;
+  --slate-200: #E0E2E5;
+  --slate-300: #B8BCC3;
+  --slate-400: #89919C;
+  --slate-500: #334155;
+  --slate-600: #293444;
+  --slate-700: #1F2735;
+  --slate-800: #0E1218;
+  --slate-900: #070A0F;
+
+  /* -- Semantic scales --------------------------------------------------- */
+  --info-100:    #F6FBFF;
+  --info-500:    #0EA5E9;  /* primary action / brand secondary */
+  --info-600:    #0C8ECB;
+  --info-700:    #0A7BB2;
+  --info-400-dk: #5DC2F1;  /* dark-mode primary action */
+
+  --success-100: #F6FEF8;
+  --success-500: #22C55E;
+  --success-700: #1B9047;
+  --success-400-dk: #27E36C;
+
+  --danger-100:  #FFF7F7;
+  --danger-500:  #EF4444;
+  --danger-700:  #C3293E;
+  --danger-400-dk: #FF4E4E;
+
+  --warning-100: #FFFDF3;
+  --warning-500: #F59E0B;
+  --warning-800: #A8550D;
+  --warning-400-dk: #FFB60D;
+
+  /* AI accent — reserved EXCLUSIVELY for AI-generated content */
+  --ai-100:      #F9F8FF;
+  --ai-200:      #F5F3FF;
+  --ai-500:      #8B5CF6;
+  --ai-700:      #713CD3;
+  --ai-400-dk:   #A06AFF;
+
+  /* -- Semantic surface tokens — LIGHT (default light mode) -------------- */
+  --bg-primary:       #F4F5F7;
+  --bg-secondary:     #ECEEF1;
+  --bg-tertiary:      #E4E6EA;
+  --bg-inverse:       var(--neutral-900);
+  --bg-ai:            var(--ai-100);
+
+  --surface-default:  #FFFFFF;
+  --surface-raised:   #FFFFFF;
+  --surface-overlay:  #FFFFFF;
+
+  --text-primary:     #111827;
+  --text-secondary:   #4B5563;
+  --text-tertiary:    #505A6A;
+  --text-disabled:    #9CA3AF;
+  --text-inverse:     var(--neutral-100);
+  --text-link:        var(--info-600);
+  --text-success:     var(--success-700);
+  --text-danger:      var(--danger-700);
+  --text-warning:     var(--warning-800);
+  --text-info:        var(--info-700);
+  --text-ai:          var(--ai-700);
+
+  --border-default:   #E2E4E8;
+  --border-strong:    #C8CDD5;
+  --border-focus:     var(--info-500);
+  --border-ai:        var(--ai-500);
+
+  --action-primary:       var(--info-500);
+  --action-primary-hover: var(--info-600);
+  --action-secondary:     var(--slate-500);
+  --action-destructive:   var(--danger-500);
+  --action-success:       var(--success-500);
+  --action-ai:            var(--ai-500);
+  --action-disabled:      var(--neutral-300);
+
+  /* -- Spacing (8px grid, 4px subdivisions) ------------------------------ */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* -- Radii ------------------------------------------------------------- */
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-xl:   16px;
+  --radius-2xl:  24px;
+  --radius-full: 9999px;
+
+  /* -- Elevation (light mode — soft, card-style) ------------------------- */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-md: 0 2px 6px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-lg: 0 6px 16px rgba(0,0,0,0.10), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-xl: 0 16px 32px rgba(0,0,0,0.14), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-focus: 0 0 0 2px var(--border-focus);
+
+  /* -- Motion ------------------------------------------------------------ */
+  --duration-fast:  100ms;
+  --duration-base:  200ms;
+  --duration-slow:  350ms;
+  --duration-enter: 400ms;
+  --ease-standard: cubic-bezier(0.4, 0.0, 0.2, 1);
+  --ease-enter:    cubic-bezier(0.0, 0.0, 0.2, 1);
+  --ease-exit:     cubic-bezier(0.4, 0.0, 1, 1);
+
+  /* -- Typography -------------------------------------------------------- */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-metric: "Space Grotesk", "Inter", sans-serif;
+  --font-mono: "Space Grotesk", "Inter", ui-monospace, monospace; /* alias — Space Grotesk is the metric/data face, not true mono */
+
+  /* Type scale (role tokens) */
+  --display-2xl:  700 64px/1.1 var(--font-sans);
+  --display-xl:   700 48px/1.1 var(--font-sans);
+  --display-lg:   700 36px/1.2 var(--font-sans);
+  --heading-xl:   600 30px/1.25 var(--font-sans);
+  --heading-lg:   600 24px/1.3 var(--font-sans);
+  --heading-md:   600 20px/1.4 var(--font-sans);
+  --heading-sm:   600 16px/1.5 var(--font-sans);
+  --heading-xs:   600 14px/1.5 var(--font-sans);
+  --body-xl:      400 20px/1.6 var(--font-sans);
+  --body-lg:      400 18px/1.6 var(--font-sans);
+  --body-md:      400 16px/1.5 var(--font-sans);
+  --body-sm:      400 14px/1.5 var(--font-sans);
+  --body-xs:      400 12px/1.5 var(--font-sans);
+  --label-lg:     500 16px/1.25 var(--font-sans);
+  --label-md:     500 14px/1.25 var(--font-sans);
+  --label-sm:     500 12px/1.25 var(--font-sans);
+  --label-xs:     500 10px/1.2 var(--font-sans);
+  --mono-xl:      700 24px/1.3 var(--font-mono);
+  --mono-lg:      400 18px/1.4 var(--font-mono);
+  --mono-md:      400 14px/1.5 var(--font-mono);
+  --mono-sm:      400 12px/1.5 var(--font-mono);
+
+  /* Tracking tokens for display sizes */
+  --tracking-display-2xl: -1.5px;
+  --tracking-display-xl:  -1.2px;
+  --tracking-display-lg:  -0.9px;
+  --tracking-heading-xl:  -0.5px;
+  --tracking-heading-lg:  -0.3px;
+  --tracking-heading-md:  -0.2px;
+  --tracking-label:        0.5px;
+  --tracking-eyebrow:      1px;
+}
+
+/* Dark mode — the brand signature */
+[data-theme="dark"], .theme-dark {
+  --bg-primary:       var(--neutral-900);
+  --bg-secondary:     var(--neutral-800);
+  --bg-tertiary:      var(--neutral-700);
+  --bg-inverse:       var(--neutral-100);
+  --bg-ai:            var(--ai-200);
+
+  --surface-default:  var(--neutral-800);
+  --surface-raised:   var(--neutral-700);
+  --surface-overlay:  var(--neutral-800);
+
+  --text-primary:     var(--neutral-100);
+  --text-secondary:   var(--neutral-400);
+  --text-tertiary:    var(--neutral-500);
+  --text-disabled:    var(--neutral-700);
+  --text-inverse:     var(--neutral-900);
+  --text-link:        var(--info-400-dk);
+  --text-success:     var(--success-400-dk);
+  --text-danger:      var(--danger-400-dk);
+  --text-warning:     var(--warning-400-dk);
+  --text-info:        var(--info-400-dk);
+  --text-ai:          var(--ai-400-dk);
+
+  --border-default:   var(--neutral-700);
+  --border-strong:    var(--neutral-500);
+  --border-focus:     var(--info-400-dk);
+  --border-ai:        var(--ai-500);
+
+  --action-primary:       var(--info-400-dk);
+  --action-primary-hover: #A1DCF7;
+  --action-secondary:     var(--slate-400);
+  --action-destructive:   #F58181;
+  --action-success:       var(--success-400-dk);
+  --action-ai:            var(--ai-400-dk);
+  --action-disabled:      var(--neutral-700);
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.30);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.40);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.50);
+  --shadow-xl: 0 20px 25px rgba(0,0,0,0.60);
+}
+
+/* ==========================================================================
+   Element-level defaults (use the role tokens above)
+   ========================================================================== */
+body {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+}
+
+h1 { font: var(--display-lg); letter-spacing: var(--tracking-display-lg); margin: 0; }
+h2 { font: var(--heading-xl); letter-spacing: var(--tracking-heading-xl); margin: 0; }
+h3 { font: var(--heading-lg); letter-spacing: var(--tracking-heading-lg); margin: 0; }
+h4 { font: var(--heading-md); letter-spacing: var(--tracking-heading-md); margin: 0; }
+h5 { font: var(--heading-sm); margin: 0; }
+h6 { font: var(--heading-xs); margin: 0; }
+p  { font: var(--body-md); color: var(--text-primary); margin: 0; }
+
+.eyebrow {
+  font: var(--label-xs);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+/* Monospace ONLY for data values (metrics, timestamps, scores) */
+.metric, .mono, code, kbd, pre {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+a {
+  color: var(--text-link);
+  text-decoration: none;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+a:hover { opacity: 0.8; }
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}

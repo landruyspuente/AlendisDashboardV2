@@ -1,0 +1,1897 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Alendis · Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"/>
+<style>
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+:root {
+  --neutral-950:#0A0A0A; --neutral-900:#111111; --neutral-800:#1F1F1F;
+  --neutral-700:#2E2E2E; --neutral-600:#3F3F3F; --neutral-400:#8D8D8D; --neutral-300:#BFBFBF;
+  --info-500:#0EA5E9; --info-600:#0C8ECB; --info-400-dk:#5DC2F1;
+  --success-500:#22C55E; --success-700:#1B9047;
+  --warning-500:#F59E0B; --warning-800:#A8550D;
+  --danger-500:#EF4444;
+  --ai-500:#8B5CF6; --ai-400-dk:#A06AFF;
+  --bg:#F4F5F7;
+  --surface:#FFFFFF;
+  --border:rgba(0,0,0,0.07);
+  --border-strong:rgba(0,0,0,0.13);
+  --text-1:#111827; --text-2:#4B5563; --text-3:#6B7280; --text-dis:#9CA3AF;
+  --shadow-sm:none;
+  --shadow-md:none;
+  --shadow-lg:none;
+  --r-sm:4px; --r-md:8px; --r-lg:12px; --r-xl:16px; --r-2xl:20px;
+  --sidebar-w:240px; --topbar-h:56px;
+  --font-sans:"Inter",-apple-system,sans-serif;
+  --font-metric:"Space Grotesk","Inter",sans-serif;
+}
+html,body { height:100%; background:var(--bg); font-family:var(--font-sans); color:var(--text-1); -webkit-font-smoothing:antialiased; }
+
+/* ── Shell ──────────────────────────────────────────────── */
+.shell { display:flex; height:100vh; overflow:hidden; }
+
+/* ── Sidebar ────────────────────────────────────────────── */
+.sidebar { width:var(--sidebar-w); flex-shrink:0; background:var(--neutral-950); display:flex; flex-direction:column; height:100vh; overflow-y:auto; position:relative; z-index:20; }
+.sidebar::-webkit-scrollbar { width:0; }
+/* ── New button dropdown ───────────────────────────────── */
+.new-dropdown {
+  position:absolute; left:16px; right:16px;
+  top:calc(100% + 6px); z-index:100;
+  background:var(--neutral-800); border:1px solid rgba(255,255,255,0.1);
+  border-radius:var(--r-lg); padding:6px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.4);
+  display:none;
+}
+.new-dropdown.open { display:block; animation:fadeIn 150ms; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
+.new-dropdown-item {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 12px; border-radius:var(--r-md);
+  color:rgba(255,255,255,0.8); font:500 13px/1 var(--font-sans);
+  cursor:pointer; text-decoration:none;
+  transition:background 120ms;
+}
+.new-dropdown-item:hover { background:rgba(255,255,255,0.08); color:#fff; }
+.new-dropdown-item svg { flex-shrink:0; opacity:0.7; }
+.new-dropdown-sep { height:1px; background:rgba(255,255,255,0.06); margin:4px 0; }
+.sidebar-logo { padding:20px 20px 16px; display:flex; align-items:center; border-bottom:1px solid rgba(255,255,255,0.06); flex-shrink:0; }
+.sidebar-logo img { height:35px; width:auto; }
+.sidebar-new-btn { margin:16px 16px 8px; display:flex; align-items:center; justify-content:center; gap:6px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:var(--r-md); padding:9px 16px; color:#fff; font:600 13px/1 var(--font-sans); cursor:pointer; transition:background 150ms; }
+.sidebar-new-btn:hover { background:rgba(255,255,255,0.13); }
+.sidebar-section-label { padding:16px 16px 6px; font:600 10px/1 var(--font-sans); letter-spacing:1.2px; text-transform:uppercase; color:rgba(255,255,255,0.3); }
+.nav-item { display:flex; align-items:center; gap:10px; padding:8px 16px; border-radius:var(--r-md); margin:1px 8px; font:500 13px/1.3 var(--font-sans); color:rgba(255,255,255,0.55); cursor:pointer; text-decoration:none; transition:background 120ms,color 120ms; position:relative; }
+.nav-item:hover { background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.85); }
+.nav-item.active { background:rgba(93,194,241,0.12); color:var(--info-400-dk); }
+.nav-item.active::before { content:''; position:absolute; left:-8px; top:50%; transform:translateY(-50%); width:3px; height:20px; border-radius:0 2px 2px 0; background:var(--info-400-dk); }
+.nav-item svg { flex-shrink:0; opacity:0.8; }
+.nav-item .nav-arrow { margin-left:auto; opacity:0.4; }
+.sidebar-divider { height:1px; background:rgba(255,255,255,0.06); margin:8px 16px; }
+.sidebar-bottom { margin-top:auto; padding:12px; border-top:1px solid rgba(255,255,255,0.06); }
+.sidebar-user { display:block; padding:10px; border-radius:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); cursor:pointer; transition:background 120ms,border-color 120ms; }
+.sidebar-user:hover { background:rgba(255,255,255,0.07); border-color:rgba(255,255,255,0.14); }
+.su-top { display:flex; align-items:center; gap:10px; }
+.su-plan { display:flex; align-items:center; gap:8px; margin-top:9px; padding-top:9px; border-top:1px solid rgba(255,255,255,0.08); }
+.su-plan-badge { display:inline-flex; align-items:center; gap:5px; font:700 9.5px/1 var(--font-sans); letter-spacing:0.5px; text-transform:uppercase; color:#5DC2F1; background:rgba(93,194,241,0.12); border-radius:6px; padding:4px 8px; }
+.su-trust { margin-left:auto; display:inline-flex; align-items:center; gap:5px; font:500 10.5px/1 var(--font-sans); color:rgba(255,255,255,0.42); }
+.su-trust svg { color:#4ADE80; flex-shrink:0; }
+.sb-avatar { width:32px; height:32px; border-radius:50%; background:var(--info-500); color:#fff; display:flex; align-items:center; justify-content:center; font:700 13px/1 var(--font-sans); flex-shrink:0; }
+.sb-name { font:600 12px/1.3 var(--font-sans); color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sb-role { font:400 11px/1.2 var(--font-sans); color:rgba(255,255,255,0.4); }
+
+/* ── Main ───────────────────────────────────────────────── */
+.main { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+
+/* ── Topbar ─────────────────────────────────────────────── */
+.topbar { height:var(--topbar-h); flex-shrink:0; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; padding:0 28px; z-index:10; overflow:hidden; }
+.topbar-title { font:600 16px/1 var(--font-sans); color:var(--text-1); }
+.topbar-spacer { flex:1; }
+.topbar-search { display:flex; align-items:center; gap:8px; background:var(--bg); border:1px solid var(--border); border-radius:var(--r-md); padding:7px 12px; font:400 13px/1 var(--font-sans); color:var(--text-3); width:286px; flex-shrink:0; white-space:nowrap; }
+.topbar-search svg { opacity:0.45; flex-shrink:0; }
+.ai-btn { display:flex; align-items:center; gap:8px; background:linear-gradient(135deg,#6366f1,#8B5CF6); border-radius:var(--r-lg); padding:8px 14px; color:#fff; font:600 12px/1 var(--font-sans); cursor:pointer; border:none; box-shadow:0 2px 8px rgba(139,92,246,0.25); transition:opacity 150ms; white-space:nowrap; }
+.ai-btn:hover { opacity:0.9; }
+.user-avatar { width:32px; height:32px; border-radius:50%; background:var(--danger-500); color:#fff; display:flex; align-items:center; justify-content:center; font:700 13px/1 var(--font-sans); cursor:pointer; flex-shrink:0; }
+
+/* ── Scroll content ─────────────────────────────────────── */
+.content { flex:1; overflow-y:auto; padding:28px 28px 56px; }
+.content::-webkit-scrollbar { width:5px; }
+.content::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.12); border-radius:3px; }
+
+/* ── Page header ────────────────────────────────────────── */
+.page-header { margin-bottom:22px; display:flex; align-items:flex-end; justify-content:space-between; gap:20px; }
+.page-header h1 { font:700 22px/1.2 var(--font-sans); letter-spacing:-0.4px; }
+.page-header p { font:400 14px/1.5 var(--font-sans); color:var(--text-3); margin-top:3px; }
+
+/* ── Hero action cards ──────────────────────────────────── */
+.hero-cards { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:20px; }
+
+.hero-card {
+  border-radius:var(--r-2xl); padding:18px 22px;
+  display:flex; flex-direction:row; align-items:center; gap:16px;
+  border:1px solid var(--border);
+  cursor:pointer; transition:transform 150ms, box-shadow 150ms;
+  position:relative; overflow:hidden;
+}
+.hero-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+
+.hero-card.dark {
+  background:var(--neutral-950);
+  border-color:rgba(255,255,255,0.06);
+}
+.hero-card.light {
+  background:var(--surface);
+}
+
+.hero-icon {
+  width:42px; height:42px; border-radius:var(--r-lg);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.hero-card.dark .hero-icon { background:rgba(255,255,255,0.1); }
+.hero-card.light .hero-icon { background:var(--bg); }
+
+.hero-card-text {}
+.hero-card-title { font:700 16px/1.2 var(--font-sans); letter-spacing:-0.2px; }
+.hero-card.dark .hero-card-title { color:#fff; }
+.hero-card.light .hero-card-title { color:var(--text-1); }
+.hero-card-sub { font:400 12px/1.4 var(--font-sans); margin-top:3px; }
+.hero-card.dark .hero-card-sub { color:rgba(255,255,255,0.5); }
+.hero-card.light .hero-card-sub { color:var(--text-3); }
+
+/* ── Stat cards row ─────────────────────────────────────── */
+.stats-row { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:20px; }
+.stat-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r-xl); padding:18px 20px;
+  box-shadow:var(--shadow-sm);
+}
+.stat-eyebrow { font:600 10px/1 var(--font-sans); letter-spacing:1px; text-transform:uppercase; color:var(--text-3); margin-bottom:8px; }
+.stat-value { font:700 32px/1 var(--font-metric); letter-spacing:-1px; color:var(--text-1); font-variant-numeric:tabular-nums; display:flex; align-items:baseline; gap:5px; }
+.stat-card.time-card { text-align:right; }
+.stat-card.time-card .stat-eyebrow { text-align:left; }
+.stat-card.time-card .stat-value { font-size:34px; justify-content:flex-end; }
+.stat-card.time-card .stat-delta { text-align:right; }
+.stat-unit { font:500 14px/1 var(--font-metric); color:var(--text-3); }
+.stat-delta { font:500 12px/1 var(--font-metric); margin-top:6px; font-variant-numeric:tabular-nums; }
+.stat-delta.up { color:var(--success-700); }
+.stat-delta.neutral { color:var(--text-dis); }
+
+/* ── Workspace top: compact actions/stats + calendar ────── */
+.workspace-top { display:grid; grid-template-columns:1fr 280px; gap:16px; align-items:stretch; margin-bottom:24px; }
+.workspace-top.cal-expanded { grid-template-columns:288px 1fr; align-items:stretch; }
+@media (max-width:1024px) { .workspace-top, .workspace-top.cal-expanded { grid-template-columns:1fr; } }
+.workspace-left { display:flex; flex-direction:column; gap:14px; }
+.workspace-left .hero-cards { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:0; }
+.workspace-left .hero-card { padding:20px 18px; gap:14px; border-radius:var(--r-xl); }
+.workspace-left .hero-icon { width:46px; height:46px; }
+.workspace-left .hero-card-title { font-size:15px; }
+.workspace-left .hero-card-sub { font-size:11px; margin-top:3px; }
+.workspace-left .stats-row { grid-template-columns:repeat(2,1fr) !important; gap:12px; margin-bottom:0; flex:1; }
+.workspace-left .insight-tile { height:100%; }
+.workspace-left .stat-card { padding:18px 20px; }
+.workspace-left .stats-note { display:none !important; }
+
+/* Expanded: left column reverts to narrow stacked, calendar fills */
+.cal-expanded .workspace-left { gap:12px; }
+.cal-expanded .workspace-left .stats-row { flex:3; grid-template-columns:1fr !important; grid-auto-rows:1fr; }
+.cal-expanded .workspace-left .hero-cards { flex:2; display:flex; flex-direction:column; gap:12px; }
+.cal-expanded .workspace-left .hero-card { flex:1; }
+.cal-expanded .workspace-left .hero-cards { display:flex; flex-direction:column; gap:12px; }
+.cal-expanded .workspace-left .hero-card { padding:13px 15px; gap:12px; }
+.cal-expanded .workspace-left .hero-icon { width:36px; height:36px; }
+.cal-expanded .workspace-left .hero-card-title { font-size:14px; }
+.cal-expanded .workspace-left .stats-row { grid-template-columns:1fr !important; gap:10px; }
+.cal-expanded .workspace-left .stat-card { padding:12px 15px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.cal-expanded .workspace-left .stat-value { font-size:22px; }
+.cal-expanded .workspace-left .stat-card.time-card { display:block; text-align:right; }
+.cal-expanded .workspace-left .stat-card.time-card .stat-eyebrow { text-align:left; }
+.cal-expanded .workspace-left .stat-card.time-card .stat-value { font-size:33px; justify-content:flex-end; }
+.cal-expanded .workspace-left .insight-tile { padding:12px 14px; gap:10px; }
+.cal-expanded .workspace-left .insight-tile-icon { width:30px; height:30px; }
+
+/* ── Insight tiles (attention / freemium upsell) ────────── */
+.insight-tile { display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-xl); padding:18px 20px; text-decoration:none; color:inherit; box-shadow:var(--shadow-sm); transition:box-shadow 150ms, border-color 150ms; cursor:pointer; }
+.insight-tile:hover { box-shadow:var(--shadow-md); border-color:var(--border-strong); }
+.insight-tile-icon { width:36px; height:36px; border-radius:var(--r-md); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.insight-tile.attention .insight-tile-icon { background:rgba(139,92,246,0.12); color:var(--ai-500); }
+.insight-tile.upsell .insight-tile-icon { background:rgba(139,92,246,0.12); color:var(--ai-500); }
+.insight-tile-tx { min-width:0; flex:1; }
+.insight-tile-label { font:600 10px/1 var(--font-sans); letter-spacing:0.8px; text-transform:uppercase; color:var(--text-3); margin-bottom:5px; }
+.insight-tile.upsell .insight-tile-label { color:var(--ai-500); }
+.insight-tile-body { font:500 13px/1.45 var(--font-sans); color:var(--text-2); text-wrap:pretty; }
+.insight-tile-body strong { color:var(--text-1); font-weight:700; }
+.insight-tile.upsell .insight-tile-body strong { color:var(--text-1); }
+.insight-tile-sub { font:400 12px/1.4 var(--font-sans); color:var(--text-3); margin-top:4px; }
+.insight-tile-arrow { font-size:16px; color:var(--text-3); flex-shrink:0; align-self:center; }
+.insight-tile:hover .insight-tile-arrow { color:var(--text-1); }
+.insight-tile.attention { position:relative; padding-bottom:26px; }
+.attn-slide-wrap { position:relative; overflow:hidden; }
+.attn-slide { transition:transform 260ms ease, opacity 260ms ease; }
+.attn-slide.out-left { transform:translateX(-24px); opacity:0; }
+.attn-slide.in-right { transform:translateX(24px); opacity:0; }
+.insight-tile-stride { display:flex; align-items:baseline; gap:8px; margin-top:7px; }
+.insight-tile-stride .val { font:700 15px/1 var(--font-metric); color:var(--text-1); font-variant-numeric:tabular-nums; }
+.insight-tile-stride .delta { font:600 11px/1 var(--font-metric); color:var(--success-700); font-variant-numeric:tabular-nums; }
+.insight-tile-dots { position:absolute; left:20px; bottom:10px; display:flex; gap:5px; }
+.insight-tile-dots .itd { width:5px; height:5px; border-radius:50%; background:var(--border-strong); cursor:pointer; transition:background 120ms, transform 120ms; }
+.insight-tile-dots .itd.active { background:var(--ai-500); transform:scale(1.3); }
+
+/* ── Scheduling calendar ────────────────────────────────── */
+.cal-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-2xl); box-shadow:var(--shadow-sm); padding:18px 20px; }
+.cal-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.cal-title { font:700 17px/1.1 var(--font-sans); letter-spacing:-0.3px; color:var(--text-1); }
+.cal-sub { font:400 12px/1.4 var(--font-sans); color:var(--text-3); margin-top:3px; }
+.cal-nav { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.cal-nav button { height:32px; min-width:32px; padding:0; border-radius:var(--r-md); border:1px solid var(--border); background:var(--surface); color:var(--text-2); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:border-color 120ms, background 120ms; }
+.cal-nav button:hover { border-color:var(--border-strong); background:var(--bg); }
+.cal-today-btn { padding:0 12px !important; font:600 12px/1 var(--font-sans); }
+.cal-weekdays { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:5px; }
+.cal-weekday { text-align:center; font:600 10px/1 var(--font-sans); letter-spacing:0.6px; text-transform:uppercase; color:var(--text-3); }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+.cal-day { position:relative; min-height:54px; border-radius:var(--r-md); border:1px solid transparent; background:var(--bg); display:flex; flex-direction:column; align-items:center; padding:7px 0 0; cursor:pointer; transition:border-color 120ms, background 120ms; }
+.cal-day:hover { border-color:var(--border-strong); }
+.cal-day.muted { background:transparent; cursor:default; }
+.cal-day.muted:hover { border-color:transparent; }
+.cal-daynum { font:600 13px/1 var(--font-sans); color:var(--text-2); font-variant-numeric:tabular-nums; }
+.cal-day.muted .cal-daynum { color:var(--text-dis); }
+.cal-day.today { background:var(--neutral-950); }
+.cal-day.today .cal-daynum { color:#fff; }
+.cal-day.selected { border-color:var(--neutral-950); }
+.cal-day.today.selected { box-shadow:0 0 0 2px var(--surface), 0 0 0 3px var(--neutral-950); }
+.cal-dots { display:flex; gap:3px; margin-top:auto; margin-bottom:7px; flex-wrap:wrap; justify-content:center; max-width:90%; }
+.cal-dot { width:5px; height:5px; border-radius:50%; }
+.cal-agenda { margin-top:16px; border-top:1px solid var(--border); padding-top:14px; }
+.cal-agenda-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.cal-agenda-date { font:700 13px/1 var(--font-sans); color:var(--text-1); }
+.cal-add-btn { display:flex; align-items:center; gap:5px; padding:7px 11px; border-radius:var(--r-md); border:1px solid var(--border); background:var(--surface); color:var(--text-1); font:600 12px/1 var(--font-sans); cursor:pointer; transition:border-color 120ms, background 120ms; }
+.cal-add-btn:hover { border-color:var(--border-strong); background:var(--bg); }
+.cal-form { background:var(--bg); border:1px solid var(--border); border-radius:var(--r-lg); padding:12px; margin-bottom:10px; display:flex; flex-direction:column; gap:9px; }
+.cal-form input, .cal-form select { width:100%; box-sizing:border-box; padding:9px 11px; border-radius:var(--r-md); border:1px solid var(--border); background:var(--surface); font:400 13px/1 var(--font-sans); color:var(--text-1); }
+.cal-form input:focus, .cal-form select:focus { outline:none; border-color:var(--border-strong); }
+.cal-type-picker { display:flex; gap:6px; }
+.cal-type-opt { flex:1; padding:8px 4px; border-radius:var(--r-md); border:1px solid var(--border); background:var(--surface); font:600 11px/1 var(--font-sans); color:var(--text-2); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; transition:border-color 120ms; }
+.cal-type-opt.active { border-color:var(--neutral-950); color:var(--text-1); }
+.cal-type-dot { width:8px; height:8px; border-radius:50%; }
+.cal-form-actions { display:flex; gap:8px; justify-content:flex-end; }
+.cal-btn-save { padding:9px 16px; border-radius:var(--r-md); border:none; background:var(--neutral-950); color:#fff; font:600 12px/1 var(--font-sans); cursor:pointer; }
+.cal-btn-cancel { padding:9px 14px; border-radius:var(--r-md); border:1px solid var(--border); background:var(--surface); color:var(--text-2); font:600 12px/1 var(--font-sans); cursor:pointer; }
+.cal-event { display:flex; align-items:stretch; gap:10px; padding:9px 10px; border-radius:var(--r-md); background:var(--bg); margin-bottom:6px; }
+.cal-event-bar { width:3px; border-radius:2px; flex-shrink:0; }
+.cal-event-body { flex:1; min-width:0; }
+.cal-event-title { font:600 13px/1.3 var(--font-sans); color:var(--text-1); }
+.cal-event-meta { font:400 11px/1.3 var(--font-sans); color:var(--text-3); margin-top:2px; display:flex; align-items:center; gap:6px; }
+.cal-event-del { border:none; background:transparent; color:var(--text-3); cursor:pointer; padding:4px; border-radius:6px; display:flex; align-items:center; align-self:center; }
+.cal-event-del:hover { color:#D64545; background:var(--surface); }
+.cal-empty { font:400 12px/1.5 var(--font-sans); color:var(--text-3); text-align:center; padding:14px 0; }
+
+/* Compact (reduced) calendar — default; expandable to full size */
+.cal-card.compact { padding:14px 16px; max-width:280px; justify-self:end; }
+.cal-card.compact .cal-sub { display:none; }
+.cal-card.compact .cal-title { font-size:15px; }
+.cal-card.compact .cal-head { margin-bottom:10px; }
+.cal-card.compact .cal-nav button { height:28px; min-width:28px; }
+.cal-card.compact .cal-today-btn { padding:0 10px !important; font-size:11px; }
+.cal-card.compact .cal-weekdays { gap:4px; margin-bottom:4px; }
+.cal-card.compact .cal-grid { gap:4px; }
+.cal-card.compact .cal-day { min-height:23px; padding-top:3px; border-radius:6px; }
+.cal-card.compact .cal-daynum { font-size:11px; }
+.cal-card.compact .cal-dots { margin-bottom:3px; gap:2px; }
+.cal-card.compact .cal-dot { width:4px; height:4px; }
+.cal-card.compact .cal-agenda { display:none; }
+.cal-card.compact .cal-filters { display:none; }
+.cal-card.compact .cal-day-note { display:none; }
+
+/* ── Calendar filters (expanded view) ────────────────────── */
+.cal-filters { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+.cal-filter-chip { display:flex; align-items:center; gap:5px; padding:5px 10px; border-radius:9999px; border:1px solid var(--border); background:var(--surface); font:600 11px/1 var(--font-sans); color:var(--text-2); cursor:pointer; transition:border-color 120ms, background 120ms; }
+.cal-filter-chip.active { border-color:var(--neutral-950); background:var(--neutral-950); color:#fff; }
+.cal-filter-chip .fdot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.cal-filter-sep { width:1px; align-self:stretch; background:var(--border); margin:0 2px; }
+
+/* ── Inline note preview (expanded grid) ─────────────────── */
+.cal-day-note { font:400 9.5px/1.25 var(--font-sans); color:var(--text-2); margin-top:2px; padding:0 3px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* ── Horse filter chips ─────────────────────────────────── */
+.horse-filters { display:flex; align-items:center; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+.horse-chip {
+  display:flex; align-items:center; gap:7px;
+  padding:6px 12px; border-radius:var(--r-lg);
+  font:500 13px/1 var(--font-sans);
+  border:1px solid var(--border);
+  background:var(--surface); color:var(--text-2);
+  cursor:pointer; transition:border-color 120ms, box-shadow 120ms;
+}
+.horse-chip:hover { border-color:var(--border-strong); box-shadow:var(--shadow-sm); }
+.horse-chip.active { background:var(--neutral-950); color:#fff; border-color:transparent; }
+.horse-chip-photo { width:22px; height:22px; border-radius:50%; object-fit:cover; }
+.horse-chip-initial { width:22px; height:22px; border-radius:50%; background:var(--info-500); color:#fff; display:flex; align-items:center; justify-content:center; font:700 10px/1 var(--font-sans); }
+
+/* ── My Profiles (Top 4) ─────────────────────────────────── */
+.myp-head { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:2px; }
+.myp-title { font:700 15px/1 var(--font-sans); color:var(--text-1); display:flex; align-items:center; gap:7px; }
+.myp-subtitle { font:400 12px/1.5 var(--font-sans); color:var(--text-3); margin:4px 0 12px; }
+.myp-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:28px; }
+.myp-card { position:relative; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); padding:14px; box-shadow:var(--shadow-sm); min-width:0; }
+.myp-card-head { display:flex; align-items:center; gap:9px; margin-bottom:8px; }
+.myp-avatar-wrap { position:relative; flex-shrink:0; }
+.myp-avatar { width:34px; height:34px; border-radius:50%; object-fit:cover; }
+.myp-star { position:absolute; top:10px; right:10px; width:14px; height:14px; color:#F59E0B; }
+.myp-card-tx { min-width:0; }
+.myp-name { font:600 13.5px/1.2 var(--font-sans); color:var(--text-1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.myp-time { font:400 11px/1.3 var(--font-sans); color:var(--text-3); margin-top:2px; }
+.myp-summary { font:400 12.5px/1.5 var(--font-sans); color:var(--text-2,var(--text-1)); }
+
+/* ── AI Insight card ────────────────────────────────────── */
+.ai-insight {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-left:3px solid var(--ai-500);
+  border-radius:var(--r-xl); padding:12px 18px;
+  display:flex; align-items:center; gap:12px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow-sm);
+}
+.ai-insight-icon {
+  width:36px; height:36px; border-radius:var(--r-md); flex-shrink:0;
+  background:linear-gradient(135deg,#6366f1,#8B5CF6);
+  display:flex; align-items:center; justify-content:center;
+}
+.ai-insight-tx { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.ai-insight-label { font:600 10px/1 var(--font-sans); letter-spacing:1px; text-transform:uppercase; color:var(--ai-500); }
+.ai-insight-body { font:400 14px/1.6 var(--font-sans); color:var(--text-1); text-wrap:pretty; }
+.ai-insight-body strong { color:var(--success-700); }
+.ai-insight-sub { font:400 12px/1.5 var(--font-sans); color:var(--text-3); }
+
+/* ── Section header ─────────────────────────────────────── */
+.section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.section-head-left { display:flex; align-items:center; gap:8px; }
+.section-head h2 { font:600 15px/1 var(--font-sans); color:var(--text-1); }
+.section-action { font:500 12px/1 var(--font-sans); color:var(--info-600); cursor:pointer; background:none; border:none; padding:4px 0; }
+.section-action:hover { text-decoration:underline; }
+
+/* ── Recent videos list ─────────────────────────────────── */
+.video-list { display:flex; flex-direction:column; gap:2px; margin-bottom:24px; }
+.video-list-item {
+  display:flex; align-items:center; gap:14px;
+  padding:12px 16px; border-radius:var(--r-lg);
+  background:var(--surface); border:1px solid var(--border);
+  cursor:pointer; transition:box-shadow 150ms, border-color 150ms;
+  box-shadow:var(--shadow-sm);
+}
+.video-list-item + .video-list-item { margin-top:6px; }
+.video-list-item:hover { box-shadow:var(--shadow-md); border-color:var(--border-strong); }
+.vl-thumb { width:90px; height:60px; border-radius:var(--r-md); overflow:hidden; flex-shrink:0; position:relative; background:#1a1a1a; }
+.vl-thumb img { width:100%; height:100%; object-fit:cover; }
+.vl-thumb-dur { position:absolute; bottom:4px; right:4px; background:rgba(0,0,0,0.65); border-radius:3px; padding:2px 5px; font:600 10px/1 var(--font-metric); color:#fff; }
+.vl-play { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity 150ms; background:rgba(0,0,0,0.25); }
+.video-list-item:hover .vl-play { opacity:1; }
+.vl-play-circle { width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.9); display:flex; align-items:center; justify-content:center; }
+.vl-horse { display:flex; align-items:center; gap:6px; flex-shrink:0; width:110px; }
+.vl-horse-photo { width:22px; height:22px; border-radius:50%; object-fit:cover; }
+.vl-horse-label { font:500 12px/1 var(--font-sans); color:var(--text-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.vl-info { flex:1; min-width:0; }
+.vl-title { font:600 14px/1.3 var(--font-sans); color:var(--text-1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.vl-meta { display:flex; align-items:center; gap:8px; margin-top:4px; flex-wrap:nowrap; }
+.vl-sym { font:700 14px/1 var(--font-metric); color:var(--text-1); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.vl-sym-label { font:400 11px/1 var(--font-sans); color:var(--text-3); white-space:nowrap; }
+.vl-sep { width:3px; height:3px; border-radius:50%; background:var(--text-dis); flex-shrink:0; }
+.vl-date { font:400 12px/1 var(--font-sans); color:var(--text-dis); white-space:nowrap; }
+.vl-badge { flex-shrink:0; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.vl-badge.ok { background:var(--success-500); }
+
+/* ── Quick Actions row ───────────────────────────────────── */
+.quick-actions { display:flex; gap:6px; margin-bottom:0; flex-shrink:0; }
+.qa-btn { display:flex; align-items:center; justify-content:center; gap:5px; padding:7px 12px; border-radius:var(--r-md); border:1px solid rgba(14,165,233,0.2); background:rgba(14,165,233,0.07); color:var(--info-600); font:600 11px/1 var(--font-sans); cursor:pointer; white-space:nowrap; transition:border-color 120ms, background 120ms, color 120ms; }
+.qa-btn:hover { border-color:var(--info-600); background:var(--surface); color:var(--text-1); }
+.qa-btn svg { flex-shrink:0; opacity:0.75; width:13px; height:13px; }
+@media (max-width:1200px) { .page-header { flex-wrap:wrap; } .quick-actions { flex-wrap:wrap; } }
+@media (max-width:768px) { .quick-actions { flex-wrap:wrap; } .qa-btn { flex:1 1 calc(33.333% - 7px); } }
+
+/* ── Video Overview Status ──────────────────────────────── */
+.vos-subtitle { font:400 13px/1.5 var(--font-sans); color:var(--text-3); margin:-4px 0 14px; }
+.vos-row { display:flex; align-items:center; gap:18px; padding:16px 18px; border-radius:var(--r-lg); background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-sm); }
+.vos-row + .vos-row { margin-top:10px; }
+.vos-lead { display:flex; align-items:stretch; align-self:center; height:73px; gap:22px; flex-shrink:0; width:247px; }
+.vos-thumb { width:108px; height:100%; border-radius:var(--r-md); overflow:hidden; flex-shrink:0; background:#1a1a1a; }
+.vos-thumb img { width:100%; height:100%; object-fit:cover; }
+.vos-lead-tx { min-width:0; display:flex; flex-direction:column; justify-content:center; gap:4px; align-self:stretch; }
+.vos-lead-date { font:600 14px/1.2 var(--font-sans); color:var(--text-1); }
+.vos-lead-name { font:600 13.5px/1.25 var(--font-sans); color:var(--text-1); cursor:text; border-bottom:1px dashed transparent; outline:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+.vos-lead-name:hover, .vos-lead-name:focus { border-bottom-color:var(--border-strong); }
+.vos-lead-date { font:400 11.5px/1.3 var(--font-sans); color:var(--text-3); margin-top:2px; }
+.vos-lead-sub { font:400 11.5px/1.3 var(--font-sans); color:var(--text-3); margin-top:3px; }
+.vos-lead-link { color:var(--info-600); cursor:pointer; font-weight:600; }
+.vos-lead-link:hover { text-decoration:underline; }
+.vos-lead-attached { color:var(--success-700,#1B9047); font-weight:600; }
+.vos-metrics { flex:1; display:flex; gap:10px; min-width:0; align-items:start; }
+.vos-metric { display:flex; flex-direction:column; align-items:center; gap:7px; padding:10px 6px; border-radius:var(--r-md); border:1px solid var(--border); background:var(--surface); text-align:center; }
+.vos-metric img { width:26px; height:26px; object-fit:contain; opacity:0.82; }
+.vos-metric-name { font:600 10px/1 var(--font-sans); letter-spacing:0.5px; text-transform:uppercase; color:var(--text-3); }
+.vos-metric-badge { font:600 11px/1 var(--font-sans); padding:5px 11px; border-radius:9999px; }
+.vos-metric-badge.steady { background:var(--success-50,rgba(34,197,94,0.12)); color:var(--success-700,#1B9047); }
+.vos-metric-badge.watch { background:rgba(245,158,11,0.14); color:#A8550D; }
+.vos-attach { flex-shrink:0; align-self:center; height:52px; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:7px; cursor:pointer; border:1px solid rgba(14,165,233,0.18); border-radius:var(--r-md); background:rgba(14,165,233,0.05); padding:8px 10px; width:118px; font:600 11.5px/1.2 var(--font-sans); color:var(--info-600); text-align:left; white-space:nowrap; text-decoration:none; transition:border-color 120ms, box-shadow 120ms, color 120ms; }
+.vos-attach-br { display:inline; }
+.vos-attach:hover { border-color:var(--info-600); box-shadow:var(--shadow-sm); }
+.vos-attach-ic { width:26px; height:26px; border-radius:50%; background:rgba(14,165,233,0.12); color:var(--info-600); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.vos-attach-ic svg { width:13px; height:13px; }
+.vos-attach.compact { width:auto; padding:7px 9px; font-size:11px; }
+
+/* ── Recently Created Segments ──────────────────────── */
+.rcs-scroll { display:flex; gap:14px; overflow-x:auto; padding-bottom:6px; margin-bottom:28px; }
+.rcs-scroll::-webkit-scrollbar { height:0; }
+.rcs-card { flex-shrink:0; width:216px; background:var(--surface); border:1px dashed var(--border-strong); border-radius:var(--r-lg); padding:14px; cursor:pointer; transition:border-color 150ms, box-shadow 150ms; }
+.rcs-card:hover { border-color:var(--info-500); box-shadow:var(--shadow-sm); }
+.rcs-thumb { width:100%; aspect-ratio:16/10; border-radius:var(--r-md); background:var(--surface-2,#F3F4F6); margin-bottom:12px; overflow:hidden; }
+.rcs-thumb img { width:100%; height:100%; object-fit:cover; }
+.rcs-title { font:700 14.5px/1.25 var(--font-sans); color:var(--text-1); margin-bottom:4px; }
+.rcs-status { font:400 12px/1.3 var(--font-sans); color:var(--text-3); display:flex; align-items:center; gap:5px; }
+.rcs-status.processing { font-style:italic; color:var(--text-3); }
+.rcs-status .ic { width:12px; height:12px; flex-shrink:0; }
+.rcs-divider { border-top:1px dashed var(--border); margin:12px 0 10px; }
+.rcs-glance-label { font:600 10px/1 var(--font-sans); letter-spacing:0.6px; text-transform:uppercase; color:var(--text-3); margin-bottom:9px; }
+.rcs-glance-pending { font:400 12px/1.4 var(--font-sans); font-style:italic; color:var(--text-3); }
+.rcs-glance-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); gap:7px 10px; }
+.rcs-glance-item { display:flex; align-items:center; gap:6px; font:500 11.5px/1.2 var(--font-sans); color:var(--text-2,var(--text-1)); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rcs-glance-item .val { font-weight:700; }
+.rcs-glance-item .val.steady { color:var(--success-700,#1B9047); }
+.rcs-glance-item .val.watch { color:#A8550D; }
+.rcs-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.rcs-dot.steady { background:var(--success-500,#22c55e); }
+.rcs-dot.watch { background:#F59E0B; }
+
+/* ── Blur gate (locked data) ─────────────────────────────── */
+.stride-data-gate { position:relative; }
+.stride-data-gate .rcs-glance-grid { filter:blur(5px); pointer-events:none; user-select:none; }
+.stride-data-gate-overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+.stride-unlock-btn { display:flex; align-items:center; gap:7px; padding:10px 16px; border-radius:9999px; background:var(--neutral-950); color:#fff; font:600 12.5px/1 var(--font-sans); text-decoration:none; box-shadow:0 6px 18px rgba(0,0,0,0.18); transition:opacity 120ms; }
+.stride-unlock-btn:hover { opacity:0.88; }
+.rcs-glance-gate { min-height:54px; }
+.rcs-glance-gate .stride-unlock-btn { padding:7px 11px; font:600 10.5px/1 var(--font-sans); gap:5px; white-space:nowrap; }
+.rcs-glance-gate .stride-unlock-btn svg { width:11px; height:11px; }
+
+/* Row v2 — icon-forward metric cards (first row) */
+.vos-metric-v2 { flex:1 1 0; flex-direction:row; align-items:center; gap:11px; padding:11px 13px; text-align:left; width:auto; min-width:0; max-width:100%; }
+.vos-metric-v2 img { width:45px; height:45px; opacity:0.9; flex-shrink:0; }
+.vos-metric-v2-tx { min-width:0; display:flex; flex-direction:column; gap:4px; }
+.vos-metric-v2-name { font:600 10px/1 var(--font-sans); letter-spacing:0.5px; text-transform:uppercase; color:var(--text-3); }
+.vos-metric-v2-cta { font:600 12.5px/1.2 var(--font-sans); color:var(--text-1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+.vos-metric-v2 .vos-metric-badge { align-self:flex-start; padding:3px 8px; font:600 10px/1 var(--font-sans); }
+@media (max-width:900px) {
+  .vos-row { flex-wrap:wrap; }
+  .vos-lead { width:auto; flex:1; }
+  .vos-metrics { flex-basis:100%; order:3; }
+  .vos-attach { order:2; }
+}
+
+/* ── Attach-to-profile sheet ────────────────────────────── */
+.attach-overlay { position:fixed; inset:0; z-index:300; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(10,10,10,0.5); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
+.attach-overlay.open { display:flex; }
+.attach-sheet { width:100%; max-width:420px; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-2xl); box-shadow:0 24px 60px rgba(0,0,0,0.28); overflow:hidden; }
+.attach-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:20px 22px 14px; }
+.attach-title { font:700 17px/1.2 var(--font-sans); color:var(--text-1); letter-spacing:-0.3px; }
+.attach-sub { font:400 13px/1.4 var(--font-sans); color:var(--text-3); margin-top:4px; }
+.attach-close { width:32px; height:32px; border-radius:50%; border:none; background:var(--bg); color:var(--text-3); cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background 120ms; }
+.attach-close:hover { background:var(--border); color:var(--text-1); }
+.attach-list { max-height:340px; overflow:auto; padding:0 12px; }
+.attach-item { display:flex; align-items:center; gap:12px; width:100%; padding:11px 12px; border:none; background:none; cursor:pointer; border-radius:var(--r-lg); text-align:left; transition:background 120ms; }
+.attach-item:hover { background:var(--bg); }
+.attach-item img { width:36px; height:36px; border-radius:50%; object-fit:cover; flex-shrink:0; }
+.attach-item-name { flex:1; font:600 14px/1.3 var(--font-sans); color:var(--text-1); }
+.attach-item-arrow { color:var(--text-dis); }
+.attach-item:hover .attach-item-arrow { color:var(--info-600); }
+.attach-newbtn { display:flex; align-items:center; justify-content:center; gap:8px; margin:12px 22px 20px; padding:12px; border-radius:var(--r-lg); border:1px dashed var(--border-strong); color:var(--text-2); font:600 13px/1 var(--font-sans); text-decoration:none; transition:border-color 120ms, color 120ms; }
+.attach-newbtn:hover { border-color:var(--info-500); color:var(--info-600); }
+
+/* ── Health metrics grid ────────────────────────────────── */
+.metrics-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:24px; }
+.metric-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r-xl); padding:14px 16px;
+  display:flex; align-items:center; gap:10px;
+  box-shadow:var(--shadow-sm);
+  cursor:pointer; transition:box-shadow 150ms, border-color 150ms;
+}
+.metric-card:hover { box-shadow:var(--shadow-md); border-color:var(--border-strong); }
+.metric-icon { width:32px; height:32px; border-radius:var(--r-md); background:var(--bg); display:flex; align-items:center; justify-content:center; flex-shrink:0; color:var(--text-3); }
+.metric-name { font:500 12px/1.3 var(--font-sans); color:var(--text-1); }
+.metric-sub  { font:400 10px/1.2 var(--font-sans); color:var(--text-dis); margin-top:2px; }
+.metric-card.locked { opacity:0.6; }
+.metric-card.locked .metric-icon { color:var(--text-dis); }
+
+/* ── Upgrade banner ─────────────────────────────────────── */
+.upgrade-banner {
+  background:linear-gradient(135deg,rgba(139,92,246,0.05),rgba(14,165,233,0.05));
+  border:1px solid rgba(139,92,246,0.15);
+  border-radius:var(--r-lg); padding:14px 18px;
+  display:flex; align-items:center; gap:12px; margin-top:10px;
+}
+.upgrade-banner p { font:400 13px/1.5 var(--font-sans); color:var(--text-2); flex:1; }
+.upgrade-banner strong { color:var(--ai-500); }
+.upgrade-btn { flex-shrink:0; padding:8px 16px; border-radius:var(--r-md); background:var(--ai-500); color:#fff; font:600 12px/1 var(--font-sans); border:none; cursor:pointer; transition:opacity 120ms; }
+.upgrade-btn:hover { opacity:0.88; }
+
+/* ── Subscribe CTA band (subtle) ────────────────────────── */
+.subscribe-cta { position:relative; display:flex; align-items:center; gap:20px; flex-wrap:wrap; background:rgba(14,165,233,0.07); border:1px solid rgba(14,165,233,0.2); border-left:3px solid var(--info-500); border-radius:var(--r-xl); padding:12px 22px; margin-bottom:24px; text-decoration:none; transition:box-shadow 150ms, border-color 150ms; }
+.subscribe-cta:hover { box-shadow:var(--shadow-sm); border-left-color:var(--info-600); }
+.subscribe-cta-tx { flex:1; min-width:240px; }
+.subscribe-cta-eyebrow { display:inline-flex; align-items:center; gap:6px; font:600 10px/1 var(--font-sans); letter-spacing:1px; text-transform:uppercase; color:var(--info-600); margin-bottom:5px; }
+.subscribe-cta-title { font:700 17px/1.3 var(--font-sans); letter-spacing:-0.2px; color:var(--text-1); margin-bottom:3px; }
+.subscribe-cta-body { font:400 13px/1.55 var(--font-sans); color:var(--text-3); }
+.subscribe-cta-btn { flex-shrink:0; display:inline-flex; align-items:center; gap:7px; padding:11px 20px; border-radius:var(--r-md); background:var(--info-500); color:#fff; font:600 13px/1 var(--font-sans); }
+
+.usage-widget { margin:0 0 10px; padding:12px; border-radius:var(--r-lg); background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); }
+.usage-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.usage-label { font:600 11px/1 var(--font-sans); color:rgba(255,255,255,0.85); display:flex; align-items:center; gap:6px; }
+.usage-count { font:600 11px/1 var(--font-metric,var(--font-sans)); color:rgba(255,255,255,0.5); font-variant-numeric:tabular-nums; }
+.usage-bar { height:5px; border-radius:3px; background:rgba(255,255,255,0.12); overflow:hidden; margin-bottom:11px; }
+.usage-bar-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,#0EA5E9,#5DC2F1); }
+.usage-gopro { width:100%; display:flex; align-items:center; justify-content:center; gap:6px; padding:8px; border-radius:var(--r-md); background:linear-gradient(135deg,#0C8ECB,#0EA5E9); color:#fff; font:600 12px/1 var(--font-sans); border:none; cursor:pointer; text-decoration:none; transition:opacity 150ms; }
+.usage-gopro:hover { opacity:0.9; }
+
+/* ── Empty state ─────────────────────────────────────────── */
+.empty-state { display:flex; flex-direction:column; align-items:center; gap:8px; padding:32px 24px; text-align:center; }
+.empty-state svg { opacity:0.25; }
+.empty-state p { font:400 13px/1.5 var(--font-sans); color:var(--text-dis); max-width:260px; }
+
+/* ── VOD carousel ───────────────────────────────────────── */
+.vod-header { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+.vod-title-text { font:600 15px/1 var(--font-sans); color:var(--text-1); }
+.vod-scroll { display:flex; gap:14px; overflow-x:auto; padding-bottom:6px; }
+.vod-scroll::-webkit-scrollbar { height:0; }
+.vod-card { flex-shrink:0; width:220px; cursor:pointer; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); overflow:hidden; transition:transform 150ms, box-shadow 150ms; }
+.vod-card:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,0.09); }
+.vod-thumb-wrap { width:100%; aspect-ratio:16/9; overflow:hidden; background:#111; position:relative; }
+.vod-thumb-wrap img { width:100%; height:100%; object-fit:cover; transition:transform 200ms; }
+.vod-card:hover .vod-thumb-wrap img { transform:scale(1.03); }
+.vod-thumb-overlay { position:absolute; inset:0; background:linear-gradient(to bottom,rgba(0,0,0,0.08),rgba(0,0,0,0.45)); pointer-events:none; }
+.vod-badge-live { position:absolute; top:8px; left:8px; background:rgba(239,68,68,0.9); border-radius:var(--r-sm); padding:3px 7px; font:700 10px/1.3 var(--font-sans); color:#fff; letter-spacing:0.5px; display:flex; align-items:center; gap:4px; }
+.vod-badge-live::before { content:''; width:5px; height:5px; border-radius:50%; background:#fff; }
+.vod-info { padding:10px 12px 12px; }
+.vod-date { font:400 11px/1 var(--font-sans); color:var(--text-dis); margin-bottom:5px; }
+.vod-card-title { font:600 12px/1.4 var(--font-sans); color:var(--text-1); margin-bottom:10px; }
+.vod-actions { display:flex; gap:8px; align-items:center; }
+.vod-watch { flex:1; display:flex; align-items:center; justify-content:center; gap:5px; padding:9px 10px; border-radius:9999px; background:var(--neutral-950); color:#fff; font:600 11px/1 var(--font-sans); border:none; cursor:pointer; transition:opacity 120ms; }
+.vod-watch:hover { opacity:0.8; }
+.vod-share { width:32px; height:32px; border-radius:50%; background:var(--surface); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-3); transition:border-color 120ms; flex-shrink:0; }
+.vod-share:hover { border-color:var(--border-strong); }
+
+/* ── Card wrapper ───────────────────────────────────────── */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-xl); box-shadow:var(--shadow-sm); }
+.card-pad { padding:20px; }
+.mb-24 { margin-bottom:24px; }
+
+/* ── Health main grid ──────────────────────────────────── */
+.health-main-grid {
+  display:grid; grid-template-columns:1fr 380px;
+  gap:16px; align-items:start; margin-bottom:24px;
+}
+@media (max-width:1100px) { .health-main-grid { grid-template-columns:1fr; } }
+
+/* ── Health chips (dark pills) ──────────────────────────── */
+.health-chip {
+  padding:8px 18px; border-radius:9999px;
+  font:600 13px/1 var(--font-sans); cursor:pointer;
+  border:none; background:var(--neutral-950); color:#fff;
+  transition:opacity 120ms;
+}
+.health-chip:hover { opacity:0.82; }
+.health-chip.inactive { background:var(--bg); color:var(--text-2); border:1px solid var(--border); }
+.health-chip.inactive:hover { border-color:var(--border-strong); opacity:1; }
+
+/* ── Health section layout ──────────────────────────────── */
+.health-top-row {
+  display:grid; grid-template-columns:1.4fr 1fr 0.6fr;
+  gap:12px; margin-bottom:14px;
+}
+.health-summary-card { border-left:3px solid var(--ai-500); }
+.health-findings-row {
+  display:grid; grid-template-columns:1fr 1fr 1fr;
+  gap:12px; margin-bottom:14px;
+}
+@media (max-width:1200px) {
+  .health-top-row { grid-template-columns:1fr 1fr; }
+  .health-findings-row { grid-template-columns:1fr 1fr; }
+}
+@media (max-width:768px) {
+  .health-top-row { grid-template-columns:1fr; }
+  .health-findings-row { grid-template-columns:1fr; }
+}
+@media (max-width:1200px) { .metrics-grid { grid-template-columns:repeat(3,1fr); } }
+@media (max-width:1024px) { .hero-cards { grid-template-columns:1fr 1fr; } .stats-row { grid-template-columns:1fr 1fr; } }
+@media (max-width:768px) { .sidebar { display:none; } .content { padding:16px 16px 40px; } .hero-cards { grid-template-columns:1fr; } .stats-row { grid-template-columns:1fr; } .metrics-grid { grid-template-columns:1fr 1fr; } }
+
+/* ── Health metric rows ──────────────────────────────────── */
+.health-metric-row { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); }
+.health-metric-icon { width:32px; height:32px; border-radius:var(--r-md); background:var(--bg); display:flex; align-items:center; justify-content:center; color:var(--text-3); flex-shrink:0; }
+.health-metric-name { flex:1; font:500 13px/1.3 var(--font-sans); color:var(--text-1); }
+.health-metric-num { font:700 16px/1 var(--font-metric); color:var(--text-1); font-variant-numeric:tabular-nums; }
+.health-metric-unit { font:400 11px/1 var(--font-sans); color:var(--text-3); margin-left:2px; }
+.health-metric-delta { font:500 11px/1 var(--font-metric); color:var(--success-700); margin-left:4px; }
+
+* { scrollbar-width:thin; scrollbar-color:rgba(0,0,0,0.12) transparent; }
+
+/* ── AI Chat panel ───────────────────────────────────── */
+.ai-overlay { position:fixed; inset:0; z-index:200; background:transparent; pointer-events:none; transition:background 250ms; }
+.ai-overlay.open { background:rgba(0,0,0,0.2); pointer-events:all; }
+.ai-panel {
+  position:fixed; top:0; right:0; bottom:0; width:400px; max-width:100vw;
+  background:var(--surface); border-left:1px solid var(--border);
+  display:flex; flex-direction:column;
+  transform:translateX(100%); transition:transform 300ms cubic-bezier(0.4,0,0.2,1);
+  z-index:201; box-shadow:-8px 0 32px rgba(0,0,0,0.10);
+}
+.ai-panel.open { transform:translateX(0); }
+.ai-panel-head { padding:20px 16px 16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--border); flex-shrink:0; }
+.ai-panel-avatar { width:40px; height:40px; border-radius:50%; background:var(--info-500); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.ai-panel-name { font:700 15px/1.2 var(--font-sans); color:var(--text-1); }
+.ai-panel-status { font:400 12px/1 var(--font-sans); color:var(--info-500); display:flex; align-items:center; gap:5px; margin-top:3px; }
+.ai-status-dot { width:6px; height:6px; border-radius:50%; background:var(--info-500); }
+.ai-close { width:32px; height:32px; border-radius:50%; border:none; background:var(--bg); color:var(--text-3); display:flex; align-items:center; justify-content:center; cursor:pointer; margin-left:auto; }
+.ai-close:hover { background:var(--border); }
+.ai-msgs { flex:1; overflow-y:auto; padding:20px 16px 12px; }
+.ai-msgs::-webkit-scrollbar { width:4px; }
+.ai-msgs::-webkit-scrollbar-thumb { background:var(--border-strong); border-radius:2px; }
+.ai-empty { display:flex; flex-direction:column; align-items:center; text-align:center; padding:24px 0 16px; }
+.ai-empty-av { width:72px; height:72px; border-radius:50%; background:var(--info-500); display:flex; align-items:center; justify-content:center; margin-bottom:16px; box-shadow:0 8px 24px rgba(14,165,233,0.28); }
+.ai-empty h2 { font:700 24px/1.2 var(--font-sans); color:var(--text-1); margin-bottom:8px; }
+.ai-empty p { font:400 14px/1.6 var(--font-sans); color:var(--text-3); max-width:280px; margin-bottom:24px; }
+.ai-sugg-label { font:600 10px/1 var(--font-sans); letter-spacing:1.2px; text-transform:uppercase; color:var(--text-dis); margin-bottom:10px; text-align:left; width:100%; }
+.ai-sugg { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:var(--r-xl); background:var(--surface); border:1px solid var(--border); color:var(--text-1); font:500 14px/1.3 var(--font-sans); text-align:left; width:100%; cursor:pointer; margin-bottom:8px; transition:border-color 150ms; }
+.ai-sugg:hover { border-color:var(--border-strong); }
+.ai-sugg-icon { font-size:18px; line-height:1; flex-shrink:0; }
+.ai-msg-row { display:flex; gap:8px; align-items:flex-end; margin-bottom:12px; }
+.ai-msg-row.user { flex-direction:row-reverse; }
+.ai-msg-av { width:28px; height:28px; border-radius:50%; background:var(--info-500); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.ai-bubble { max-width:78%; padding:10px 14px; font:400 14px/1.6 var(--font-sans); }
+.ai-bubble.bot { background:var(--bg); border:1px solid var(--border); border-radius:16px 16px 16px 4px; color:var(--text-1); }
+.ai-bubble.user { background:var(--info-500); border-radius:16px 16px 4px 16px; color:#fff; }
+.ai-typing { display:flex; gap:5px; align-items:center; padding:10px 14px; background:var(--bg); border:1px solid var(--border); border-radius:16px 16px 16px 4px; }
+.ai-dot { width:6px; height:6px; border-radius:50%; background:var(--info-500); animation:aiDot 1.2s ease-in-out infinite; }
+.ai-dot:nth-child(2){animation-delay:.2s} .ai-dot:nth-child(3){animation-delay:.4s}
+@keyframes aiDot{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+.ai-input-bar { padding:12px 16px 20px; flex-shrink:0; background:var(--surface); border-top:1px solid var(--border); }
+.ai-input-wrap { display:flex; align-items:center; gap:8px; padding:10px 10px 10px 16px; border-radius:9999px; background:var(--bg); border:1.5px solid var(--border); transition:border-color 150ms; }
+.ai-input-wrap:focus-within { border-color:var(--info-500); }
+.ai-inp { flex:1; background:none; border:none; outline:none; font:400 14px/1 var(--font-sans); color:var(--text-1); }
+.ai-inp::placeholder { color:var(--text-dis); }
+.ai-send { width:34px; height:34px; border-radius:50%; border:none; flex-shrink:0; background:var(--info-500); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background 150ms; }
+.ai-send:hover { background:var(--info-600); }
+.ai-send:disabled { background:var(--bg); color:var(--text-dis); cursor:default; }
+
+/* ── New-user empty state ────────────────────────────────── */
+.new-only { display:none; }
+.new-only.empty-block { display:none; }
+.is-new .old-only { display:none !important; }
+.is-new .new-only.as-block { display:block; }
+.is-new .new-only.as-flex { display:flex; }
+.is-new .new-only.as-grid { display:grid; }
+
+/* Welcome / onboarding banner */
+.welcome-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-xl); padding:22px 24px; margin-bottom:20px; box-shadow:var(--shadow-sm); }
+.welcome-eyebrow { font:600 10px/1 var(--font-sans); letter-spacing:1.2px; text-transform:uppercase; color:var(--info-600); margin-bottom:8px; }
+.welcome-title { font:700 22px/1.2 var(--font-sans); letter-spacing:-0.4px; color:var(--text-1); }
+.welcome-sub { font:400 14px/1.5 var(--font-sans); color:var(--text-3); margin-top:6px; max-width:440px; }
+.onboard-steps { display:flex; gap:10px; margin-top:18px; }
+.onboard-step { flex:1; display:flex; flex-direction:column; gap:7px; }
+.onboard-bar { height:4px; border-radius:2px; background:var(--border-strong); }
+.onboard-step.done .onboard-bar { background:var(--info-500); }
+.onboard-label { font:600 11px/1.3 var(--font-sans); color:var(--text-dis); display:flex; align-items:center; gap:5px; }
+.onboard-step.done .onboard-label { color:var(--info-600); }
+
+/* Dashed empty stat cards */
+.stats-row.empty .stat-card { border:1.5px dashed var(--border-strong); background:transparent; box-shadow:none; }
+.stats-row.empty .stat-value { color:var(--text-dis); }
+.stats-note { font:400 12px/1.4 var(--font-sans); color:var(--text-3); margin:-8px 0 20px; }
+
+/* Generic dashed empty block */
+.empty-block { border:1.5px dashed var(--border-strong); border-radius:var(--r-xl); background:var(--surface); padding:32px 22px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; margin-bottom:24px; }
+.empty-block .eb-ic { width:48px; height:48px; border-radius:14px; background:var(--bg); display:flex; align-items:center; justify-content:center; color:var(--text-3); }
+.empty-block .eb-title { font:600 14px/1.3 var(--font-sans); color:var(--text-2); }
+.empty-block .eb-sub { font:400 12px/1.5 var(--font-sans); color:var(--text-3); max-width:260px; }
+.empty-block .eb-btn { margin-top:4px; display:inline-flex; align-items:center; gap:6px; padding:9px 18px; border-radius:9999px; border:none; font:600 12px/1 var(--font-sans); cursor:pointer; text-decoration:none; }
+.empty-block .eb-btn.primary { background:var(--info-500); color:#fff; }
+.empty-block .eb-btn.ghost { background:var(--surface); border:1px solid var(--border-strong); color:var(--text-1); }
+
+/* ── Tweaks panel ────────────────────────────────────────── */
+.tweaks-panel { position:fixed; right:20px; bottom:20px; z-index:400; width:264px; background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--r-xl); box-shadow:0 16px 48px rgba(0,0,0,0.18); padding:16px; display:none; }
+.tweaks-panel.open { display:block; }
+.tweaks-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.tweaks-head h3 { font:700 14px/1 var(--font-sans); color:var(--text-1); }
+.tweaks-close { width:24px; height:24px; border-radius:6px; border:none; background:var(--bg); color:var(--text-3); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.tweaks-close:hover { color:var(--text-1); }
+.tweaks-label { font:600 10px/1 var(--font-sans); letter-spacing:0.8px; text-transform:uppercase; color:var(--text-3); margin-bottom:8px; }
+.seg { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--bg); border:1px solid var(--border); border-radius:var(--r-md); padding:3px; }
+.seg button { padding:8px 6px; border-radius:6px; border:none; background:transparent; font:600 12px/1 var(--font-sans); color:var(--text-3); cursor:pointer; transition:background 120ms,color 120ms; }
+.seg button.active { background:var(--neutral-950); color:#fff; }
+.tweaks-hint { font:400 11px/1.4 var(--font-sans); color:var(--text-dis); margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ── SIDEBAR ───────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo" style="cursor:pointer" onclick="window.location='Dashboard.html'" title="Go to My Workspace">
+      <img src="../assets/brand/logo-white.svg" alt="Alendis"/>
+    </div>
+    <div style="position:relative;">
+    <button class="sidebar-new-btn" id="new-btn" onclick="toggleNewMenu()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      New
+      <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-left:auto;opacity:0.5"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="new-dropdown" id="new-dropdown">
+      <a class="new-dropdown-item" href="AddHorse.html">
+        <img src="../assets/brand/horse-head.svg" style="width:15px;height:15px;object-fit:contain;filter:brightness(0) invert(1);" alt=""/>
+        Add Horse
+      </a>
+      <a class="new-dropdown-item" href="Upload.html">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Upload Video
+      </a>
+      <div class="new-dropdown-sep"></div>
+      <a class="new-dropdown-item" href="Videos.html">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        New Folder
+      </a>
+    </div>
+    </div>
+    <div class="sidebar-section-label">My Workspace</div>
+    <a class="nav-item active" href="Live.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      My Workspace
+    </a>
+    <a class="nav-item" href="Videos.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg>
+      Videos
+      <svg class="nav-arrow" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </a>
+    <a class="nav-item" href="Horses.html">
+      <img src="../assets/brand/horse-head.svg" style="width:16px;height:16px;object-fit:contain;opacity:0.8;" alt=""/>
+      My Horses
+      <svg class="nav-arrow" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </a>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Live / VOD</div>
+    <a class="nav-item" href="Live.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12h2M20 12h2M12 2v2M12 20v2M5.6 5.6l1.4 1.4M16.9 16.9l1.4 1.4M5.6 18.4l1.4-1.4M16.9 7.1l1.4-1.4"/></svg>
+      Live
+    </a>
+    <a class="nav-item" href="VOD.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5V8.5z" fill="currentColor" stroke="none"/></svg>
+      VOD
+    </a>
+    <div class="sidebar-bottom">
+      <div class="usage-widget">
+        <div class="usage-top">
+          <span class="usage-label">
+            <svg width="12" height="12" fill="none" stroke="#5DC2F1" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Freemium
+          </span>
+          <span class="usage-count" id="usage-count">1 / 2 analyses</span>
+        </div>
+        <div class="usage-bar"><div class="usage-bar-fill" id="usage-fill" style="width:50%"></div></div>
+        <a class="usage-gopro" href="Subscription.html">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 13.5 18.5 21 12 16.5 5.5 21 7.5 13.5 2 9 9 9"/></svg>
+          Go Pro
+        </a>
+      </div>
+      <div class="sidebar-user" onclick="window.location='EditProfile.html'">
+        <div class="su-top">
+          <div class="sb-avatar">SO</div>
+          <div style="flex:1;min-width:0">
+            <div class="sb-name">Sigurdur Ólafsson</div>
+            <div class="sb-role">Trainer</div>
+          </div>
+          <svg width="14" height="14" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="su-plan">
+          <span class="su-plan-badge"><svg width="9" height="9" fill="currentColor" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Freemium plan</span>
+          <span class="su-trust"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>Secure</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ─────────────────────────────────────────── -->
+  <main class="main">
+    <header class="topbar">
+      <span class="topbar-title">My Workspace</span>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-search">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        Search horses, videos, events…
+      </div>
+      <button class="ai-btn" onclick="openAIChat()">
+        <img src="../assets/brand/icon-white.svg" style="width:18px;height:18px;object-fit:contain;filter:brightness(0) invert(1);" alt="Alendis AI"/>
+        ASK · Alendis AI
+      </button>
+      <div class="user-avatar" onclick="window.location='EditProfile.html'">S</div>
+    </header>
+
+    <div class="content" id="workspace">
+      <div class="page-header">
+        <div>
+          <h1>My Workspace</h1>
+          <p>Manage your horses, analyze movement, and track performance in one place.</p>
+        </div>
+        <div class="quick-actions old-only">
+          <button class="qa-btn" onclick="document.getElementById('recent-documents').scrollIntoView({block:'start'});">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+            Vault
+          </button>
+          <button class="qa-btn" onclick="alert('Invite a member — coming soon.');">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg>
+            Add member
+          </button>
+          <button class="qa-btn" onclick="window.location='Videos.html';">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg>
+            Video bank
+          </button>
+          <button class="qa-btn" onclick="window.location='VideoAnalysis.html?tab=health';">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21l8.84-8.61a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            Care
+          </button>
+          <button class="qa-btn" onclick="window.location='HorseDetail.html?tab=training';">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Training
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Welcome / onboarding (new user) ────────────── -->
+      <div class="welcome-card new-only as-block">
+        <div class="welcome-eyebrow">Welcome to Alendis</div>
+        <div class="welcome-title">Start your first session</div>
+        <div class="welcome-sub">Upload a video or create a horse profile to unlock AI-powered biomechanical insights.</div>
+        <div class="onboard-steps">
+          <div class="onboard-step done">
+            <div class="onboard-bar"></div>
+            <div class="onboard-label"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Create account</div>
+          </div>
+          <div class="onboard-step">
+            <div class="onboard-bar"></div>
+            <div class="onboard-label">Upload video</div>
+          </div>
+          <div class="onboard-step">
+            <div class="onboard-bar"></div>
+            <div class="onboard-label">Add a horse</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Workspace top: compact actions/stats + calendar ── -->
+      <div class="workspace-top">
+      <div class="workspace-left">
+      <!-- ── Hero action cards ──────────────────────────── -->
+      <div class="hero-cards">
+        <!-- Upload Video — dark -->
+        <div class="hero-card dark" onclick="window.location='Upload.html'" style="cursor:pointer;">
+          <div class="hero-icon">
+            <svg width="26" height="26" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="hero-card-text">
+            <div class="hero-card-title">Upload Video</div>
+            <div class="hero-card-sub">Unlock health &amp; performance insights</div>
+          </div>
+        </div>
+        <!-- New Horse — light -->
+        <div class="hero-card light" onclick="window.location='AddHorse.html'" style="cursor:pointer;">
+          <div class="hero-icon" style="background:var(--bg);">
+            <img src="../assets/brand/horse-head.svg" style="width:34px;height:34px;object-fit:contain;filter:brightness(0);" alt="Horse"/>
+          </div>
+          <div class="hero-card-text">
+            <div class="hero-card-title">Create profile</div>
+            <div class="hero-card-sub">Build a longitudinal record</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Insight tiles ──────────────────────────────── -->
+      <div class="stats-row old-only">
+        <div class="insight-tile attention" id="attention-tile" onclick="window.location='HorseDetail.html'" style="cursor:pointer;">
+          <div class="insight-tile-icon"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <div class="insight-tile-tx">
+            <div class="insight-tile-label">Worth a look</div>
+            <div class="attn-slide-wrap">
+              <div class="attn-slide" id="attn-slide">
+                <div class="insight-tile-body" id="attn-body"></div>
+                <div class="insight-tile-stride" id="attn-stride"></div>
+              </div>
+            </div>
+          </div>
+          <span class="insight-tile-arrow">&rarr;</span>
+          <div class="insight-tile-dots" id="attn-dots" onclick="event.stopPropagation();"></div>
+        </div>
+        <a class="insight-tile upsell" href="Subscription.html">
+          <div class="insight-tile-icon"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.44.9 1.03.9 1.6h5.2c0-.57.3-1.16.9-1.6A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="insight-tile-tx">
+            <div class="insight-tile-label">Did you know?</div>
+            <div class="insight-tile-body"><strong>Did you know 60% of stride asymmetries are invisible to the naked eye?</strong></div>
+            <div class="insight-tile-sub">Record your horse — see what you're missing</div>
+          </div>
+          <span class="insight-tile-arrow">&rarr;</span>
+        </a>
+      </div>
+
+      <!-- Insight tiles — new user (mirror returning layout) -->
+      <div class="stats-row new-only as-grid">
+        <a class="insight-tile" href="Upload.html">
+          <div class="insight-tile-icon" style="background:rgba(14,165,233,0.1);color:var(--info-600);"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></div>
+          <div class="insight-tile-tx">
+            <div class="insight-tile-label">Get started</div>
+            <div class="insight-tile-body"><strong>Upload your first video</strong></div>
+            <div class="insight-tile-sub">See stride, symmetry &amp; gait quality in minutes.</div>
+          </div>
+          <span class="insight-tile-arrow">&rarr;</span>
+        </a>
+        <a class="insight-tile upsell" href="Subscription.html">
+          <div class="insight-tile-icon"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.44.9 1.03.9 1.6h5.2c0-.57.3-1.16.9-1.6A6 6 0 0 0 12 3z"/></svg></div>
+          <div class="insight-tile-tx">
+            <div class="insight-tile-label">Did you know?</div>
+            <div class="insight-tile-body"><strong>Did you know 60% of stride asymmetries are invisible to the naked eye?</strong></div>
+            <div class="insight-tile-sub">Record your horse — see what you're missing</div>
+          </div>
+          <span class="insight-tile-arrow">&rarr;</span>
+        </a>
+      </div>
+      </div><!-- /workspace-left -->
+
+      <!-- ── Scheduling calendar ────────────────────────── -->
+      <div class="cal-card">
+        <div class="cal-head">
+          <div>
+            <div class="cal-title" id="cal-title">Month</div>
+            <div class="cal-sub">Schedule sessions &amp; tag events for your horses</div>
+          </div>
+          <div class="cal-nav">
+            <button class="cal-today-btn" id="cal-today">Today</button>
+            <button id="cal-prev" aria-label="Previous month"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button id="cal-next" aria-label="Next month"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+            <button id="cal-expand" aria-label="Expand calendar"></button>
+          </div>
+        </div>
+        <div class="cal-filters" id="cal-filters"></div>
+        <div class="cal-weekdays">
+          <div class="cal-weekday">Mon</div><div class="cal-weekday">Tue</div><div class="cal-weekday">Wed</div><div class="cal-weekday">Thu</div><div class="cal-weekday">Fri</div><div class="cal-weekday">Sat</div><div class="cal-weekday">Sun</div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-agenda" id="cal-agenda"></div>
+      </div>
+      </div><!-- /workspace-top -->
+
+      <!-- ── Horse filters ──────────────────────────────── -->
+      <div class="horse-filters old-only" style="display:none;">
+        <div class="horse-chip active">All</div>
+        <div class="horse-chip">
+          <img class="horse-chip-photo" src="../assets/photos/horse-white-riding.jpg" alt="Thor"/>
+          Thor
+        </div>
+        <div class="horse-chip">
+          <img class="horse-chip-photo" src="../assets/photos/horse-dressage-formal.jpg" alt="Bella"/>
+          Bella
+        </div>
+        <div class="horse-chip">
+          <img class="horse-chip-photo" src="../assets/photos/horse-dark-trot.jpg" alt="Rökkur"/>
+          Rökkur
+        </div>
+        <div class="horse-chip">
+          <img class="horse-chip-photo" src="../assets/photos/horse-jumping-bay.jpg" alt="Luna"/>
+          Luna
+        </div>
+        <div class="horse-chip">
+          <img class="horse-chip-photo" src="../assets/photos/horse-warmup-bay.jpg" alt="Stormur"/>
+          Stormur
+        </div>
+        <div class="horse-chip">
+          <img class="horse-chip-photo" src="../assets/photos/horse-training-lead.jpg" alt="Dagur"/>
+          Dagur
+        </div>
+        <div class="horse-chip">
+          <img class="horse-chip-photo" src="../assets/photos/horse-center-bay.jpg" alt="Breki"/>
+          Breki
+        </div>
+      </div>
+
+      <!-- ── AI Insight ─────────────────────────────────── -->
+      <div class="ai-insight old-only" style="display:none;">
+        <div class="ai-insight-icon">
+          <img src="../assets/brand/icon-white.svg" style="width:22px;height:22px;object-fit:contain;filter:brightness(0) invert(1);" alt="Alendis AI"/>
+        </div>
+        <div class="ai-insight-tx">
+          <div class="ai-insight-label" id="ai-insight-label">AI Insight · Your Herd</div>
+          <div class="ai-insight-body" id="ai-insight-body">Your herd's stride symmetry improved <strong>+2%</strong> this week. Beat balance in Tölt is now <strong>95.1%</strong>.</div>
+          <div class="ai-insight-sub" id="ai-insight-sub">Overall herd performance is trending upward this week.</div>
+        </div>
+      </div>
+
+      <!-- AI Insight — placeholder (new user) -->
+      <div class="ai-insight new-only as-flex">
+        <div class="ai-insight-icon">
+          <img src="../assets/brand/icon-white.svg" style="width:22px;height:22px;object-fit:contain;filter:brightness(0) invert(1);" alt="Alendis AI"/>
+        </div>
+        <div class="ai-insight-tx">
+          <div class="ai-insight-label">AI Insight</div>
+          <div class="ai-insight-body">Upload your first video and Alendis will generate a full biomechanical report — stride symmetry, beat balance, and gait quality scores.</div>
+        </div>
+      </div>
+
+      <!-- ── My Profiles (Top 4) ────────────────────────── -->
+      <div class="myp-head">
+        <div class="myp-title"><img src="../assets/brand/horse-head.svg" style="width:15px;height:15px;object-fit:contain;filter:brightness(0);" alt=""/>My Profiles</div>
+        <a class="section-action" href="Horses.html">All profiles &rarr;</a>
+      </div>
+      <div class="myp-subtitle old-only">Top 4 &middot; starred first, then most recent</div>
+      <div class="myp-grid old-only" id="myp-grid"></div>
+      <div class="empty-block new-only as-flex" onclick="window.location='AddHorse.html'" style="cursor:pointer;">
+        <div class="eb-ic"><img src="../assets/brand/horse-head.svg" style="width:22px;height:22px;object-fit:contain;filter:brightness(0);opacity:.5;" alt=""/></div>
+        <div class="eb-title">No profiles yet</div>
+        <div class="eb-sub">Create a profile to build a longitudinal record of each horse's movement.</div>
+        <a class="eb-btn primary" href="AddHorse.html">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          Create your first profile
+        </a>
+      </div>
+
+      <!-- ── Subscribe CTA (promo from Rider view) ──────── -->
+      <a class="subscribe-cta" href="Subscription.html">
+        <div class="subscribe-cta-tx">
+          <div class="subscribe-cta-eyebrow">
+            <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 13.5 18.5 21 12 16.5 5.5 21 7.5 13.5 2 9 9 9"/></svg>
+            Go Pro
+          </div>
+          <div class="subscribe-cta-title">See everything your horse is telling you</div>
+          <div class="subscribe-cta-body">Rider view is just the start. Unlock Health &amp; Performance — center of mass, hoof contact, joint angles and session-over-session trends.</div>
+        </div>
+        <span class="subscribe-cta-btn">
+          Subscribe to Pro
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </span>
+      </a>
+
+      <!-- ── Video Overview Status ─────────────────────── -->
+      <div class="section-head">
+        <div class="section-head-left">
+          <svg width="15" height="15" fill="none" stroke="var(--text-3)" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg>
+          <h2 style="white-space:nowrap;">Latest uploaded videos</h2>
+        </div>
+        <a class="section-action" href="Videos.html">See all →</a>
+      </div>
+      <div class="vos-subtitle old-only">Analyzed videos not attached to a profile.</div>
+      <div class="video-list old-only" id="video-list"></div>
+
+      <!-- ── Recently Created Segments ─────────────────── -->
+      <div class="section-head old-only">
+        <div class="section-head-left">
+          <svg width="15" height="15" fill="none" stroke="var(--text-3)" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <h2 style="white-space:nowrap;">Recently Created Segments</h2>
+        </div>
+        <a class="section-action" href="Segments.html">All segments &rarr;</a>
+      </div>
+      <div class="rcs-scroll old-only" id="segments-list"></div>
+
+      <!-- Attach-to-profile horse selector -->
+      <div class="attach-overlay" id="attach-overlay" onclick="if(event.target===this)closeAttachToProfile()">
+        <div class="attach-sheet">
+          <div class="attach-head">
+            <div>
+              <div class="attach-title">Attach to profile</div>
+              <div class="attach-sub">Choose which horse this video belongs to.</div>
+            </div>
+            <button class="attach-close" onclick="closeAttachToProfile()" aria-label="Close">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="attach-list" id="attach-list"></div>
+          <a class="attach-newbtn" href="AddHorse.html">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Add a new horse
+          </a>
+        </div>
+      </div>
+
+      <!-- Recent Videos — empty (new user) -->
+      <div class="empty-block new-only as-flex" onclick="window.location='Upload.html'" style="cursor:pointer;">
+        <div class="eb-ic"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg></div>
+        <div class="eb-title">No videos yet</div>
+        <div class="eb-sub">Record or upload your first training session to get started.</div>
+        <a class="eb-btn primary" href="Upload.html">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>
+          Upload a video
+        </a>
+      </div>
+
+      <!-- ── Health Metrics ─────────────────────────────── -->
+      <div class="section-head old-only" style="margin-bottom:16px;display:none;">
+        <div class="section-head-left">
+          <svg width="15" height="15" fill="none" stroke="var(--info-500)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <h2>Health Metrics</h2>
+        </div>
+        <a class="section-action" href="VideoAnalysis.html">See full data →</a>
+      </div>
+
+      <!-- Movement Health Analysis card -->
+      <div class="card old-only" style="margin-bottom:24px;display:none;">
+        <div style="padding:16px 20px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);">
+          <span style="font:600 10px/1 var(--font-sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--text-dis);">Movement Health Analysis</span>
+        </div>
+        <div style="padding:14px 20px 0;display:flex;align-items:center;justify-content:space-between;">
+          <span style="font:700 15px/1 var(--font-sans);color:var(--text-1);">Movement Symmetry Analysis</span>
+          <a href="VideoAnalysis.html" style="font:600 12px/1 var(--font-sans);color:var(--info-600);text-decoration:none;">See full data →</a>
+        </div>
+        <div style="padding:0 20px 16px;">
+          <!-- Head Symmetry -->
+          <div class="health-metric-row">
+            <div class="health-metric-icon"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <span class="health-metric-name">Head Symmetry</span>
+            <span><span class="health-metric-num">0.74</span><span class="health-metric-unit">SI</span><span class="health-metric-delta">+2%</span></span>
+          </div>
+          <!-- Pelvis Symmetry -->
+          <div class="health-metric-row">
+            <div class="health-metric-icon"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <span class="health-metric-name">Pelvis Symmetry</span>
+            <span><span class="health-metric-num">0.89</span><span class="health-metric-unit">SI</span><span class="health-metric-delta">+1%</span></span>
+          </div>
+          <!-- Limb Loading Pattern -->
+          <div class="health-metric-row">
+            <div class="health-metric-icon"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/></svg></div>
+            <span class="health-metric-name">Limb Loading Pattern</span>
+            <span><span class="health-metric-num">76</span><span class="health-metric-unit">%</span></span>
+          </div>
+          <!-- Stride Duration Balance -->
+          <div class="health-metric-row">
+            <div class="health-metric-icon"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            <span class="health-metric-name">Stride Duration Balance</span>
+            <span><span class="health-metric-num">94.2</span><span class="health-metric-unit">%</span></span>
+          </div>
+          <!-- Limb ROM -->
+          <div class="health-metric-row" style="border-bottom:none;">
+            <div class="health-metric-icon"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></div>
+            <span class="health-metric-name">Limb ROM</span>
+            <span><span class="health-metric-num">14.2</span><span class="health-metric-unit">°</span></span>
+          </div>
+        </div>
+        <!-- Warning -->
+        <div style="margin:0 20px 16px;padding:12px 14px;background:#FFFDF3;border:1px solid rgba(245,158,11,0.3);border-radius:var(--r-lg);font:400 13px/1.5 var(--font-sans);color:#92400E;">
+          Some metrics may be incomplete. Moderate analysis coverage — create a Segment for higher accuracy.
+        </div>
+      </div>
+
+            <!-- ── Performance (locked) ───────────────────────── -->
+      <div class="section-head">
+        <div class="section-head-left">
+          <svg width="15" height="15" fill="none" stroke="var(--warning-500)" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+          <h2>Performance</h2>
+        </div>
+      </div>
+      <div class="card card-pad mb-24">
+        <div class="metrics-grid" id="perf-grid" style="margin-bottom:0"></div>
+        <div class="upgrade-banner">
+          <svg width="18" height="18" fill="none" stroke="var(--ai-500)" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <p><strong>Upgrade to unlock</strong> performance metrics — Center of Mass, Hoof Analysis, Beat Balance and more.</p>
+          <button class="upgrade-btn" onclick="window.location='Subscription.html'">Upgrade plan</button>
+        </div>
+      </div>
+
+      <!-- ── Recent Documents ───────────────────────────── -->
+      <div class="section-head old-only" id="recent-documents">
+        <div class="section-head-left">
+          <svg width="15" height="15" fill="none" stroke="var(--text-3)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <h2>Recent Documents</h2>
+        </div>
+        <a class="section-action" href="#" onclick="event.preventDefault(); document.getElementById('doc-upload-input').click();">+ Add document</a>
+      </div>
+      <input type="file" id="doc-upload-input" accept=".pdf,.doc,.docx" style="display:none;" onchange="if(this.files.length){alert('Document upload coming soon.');this.value='';}"/>
+      <div class="card mb-24 old-only">
+        <div class="empty-state">
+          <svg width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <p>No documents yet. Download a health or vet report to see it here.</p>
+        </div>
+      </div>
+
+      <!-- ── Live / VOD ─────────────────────────────────── -->
+      <div class="vod-header old-only">
+        <svg width="15" height="15" fill="none" stroke="var(--text-3)" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5V8.5z" fill="currentColor" stroke="none"/></svg>
+        <span class="vod-title-text">Live / VOD</span>
+        <div style="flex:1"></div>
+        <a class="section-action" href="VOD.html">See all →</a>
+      </div>
+      <div class="vod-scroll old-only" id="vod-carousel"></div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+/* ── Data ───────────────────────────────────────────────── */
+const VIDEOS = [
+  { title:'Morning Session', horse:'Thor', gait:'Tölt',     sym:96.8, date:'Apr 18, 2026', dur:'2:34', profileDays:'2w ago', photo:'../assets/photos/horse-white-riding.jpg',     hphoto:'../assets/photos/horse-white-riding.jpg', metrics:{stride:'steady',hips:'steady',head:'steady',flex:'watch'} },
+  { title:'Dressage Practice',   horse:'Bella',gait:'Dressage', sym:94.2, date:'Apr 17, 2026', dur:'3:12', profileDays:'3w ago', photo:'../assets/photos/horse-dressage-formal.jpg',  hphoto:'../assets/photos/horse-dressage-formal.jpg', metrics:{stride:'steady',hips:'steady',head:'steady',flex:'steady'}, attachedHorse:'Bella' },
+  { title:'Competition Prep', horse:'Rökkur',gait:'Tölt',    sym:91.5, date:'Apr 15, 2026', dur:'4:05', profileDays:'3w ago', photo:'../assets/photos/horse-dark-trot.jpg',        hphoto:'../assets/photos/horse-dark-trot.jpg', metrics:{stride:'watch',hips:'steady',head:'steady',flex:'watch'} },
+  { title:'Jumping Course',        horse:'Luna', gait:'Jumping',  sym:88.3, date:'Apr 14, 2026', dur:'2:01', profileDays:'4w ago', photo:'../assets/photos/horse-jumping-bay.jpg',      hphoto:'../assets/photos/horse-jumping-bay.jpg', metrics:{stride:'watch',hips:'steady',head:'watch',flex:'watch'}, attachedHorse:'Luna' },
+];
+
+const HEALTH = [
+  { name:'Head Movement',   sub:'Lateral sway' },
+  { name:'Pelvis Movement', sub:'Symmetry index' },
+  { name:'Limb Load',       sub:'Weight distribution' },
+  { name:'Stance / Swing',  sub:'Phase timing' },
+  { name:'Compensation',    sub:'Adaptive patterns' },
+  { name:'Limb ROM',        sub:'Range of motion' },
+  { name:'ROM Analysis',    sub:'Flexion analysis' },
+  { name:'Joint Angles',    sub:'Angular measurements' },
+  { name:'Head / Pelvis',   sub:'Coupled movement' },
+  { name:'Trunk Analysis',  sub:'Core stability' },
+];
+
+const PERF = [
+  { name:'Center of Mass', sub:'Stability score' },
+  { name:'Hoof Analysis',  sub:'Landing pattern' },
+  { name:'Beat Balance',   sub:'LAP / DAP ratio' },
+  { name:'Poll Angle',     sub:'Head carriage' },
+  { name:'Head Position',  sub:'Vertical angle' },
+  { name:'Stride Balance', sub:'Symmetry' },
+];
+
+const VOD = [
+  { title:'MDU 2026 // Pace // 17 June',    date:'4/16/2026', cover:'../assets/photos/horse-warmup-bay.jpg',    live:true  },
+  { title:'VD 2026 // T1 & Pace // 14 Apr', date:'4/13/2026', cover:'../assets/photos/horse-dark-trot.jpg',    live:false },
+  { title:'MDU 2026 // 12 April // T1',     date:'4/12/2026', cover:'../assets/photos/horse-dressage-formal.jpg', live:false },
+  { title:'MDU 2026 / F1 / 01 March',       date:'3/1/2026',  cover:'../assets/photos/horse-jumping-bay.jpg',  live:false },
+];
+
+/* ── Render Video Overview Status ───────────────────────── */
+const vList = document.getElementById('video-list');
+const METRIC_ICONS = {
+  stride: { src:'../assets/metrics/stride.png',      name:'Stride' },
+  hips:   { src:'../assets/metrics/hips.png',        name:'Hips' },
+  head:   { src:'../assets/metrics/head.png',        name:'Head' },
+  flex:   { src:'../assets/metrics/flexibility.png', name:'Flex' },
+};
+VIDEOS.forEach((v, idx) => {
+  const el = document.createElement('div');
+  el.className = 'vos-row';
+  const CTAS = { stride:'Slight Asymmetry', hips:'Balanced', head:'Steady', flex:'Good ROM' };
+  const metricsHtml = ['stride','hips','head','flex'].map(k => {
+    const st = (v.metrics && v.metrics[k]) || 'steady';
+    const badgeClass = st === 'watch' ? 'watch' : 'steady';
+    const badgeLabel = st === 'watch' ? 'Watching' : 'Steady';
+    return `
+      <div class="vos-metric vos-metric-v2" data-k="${k}" onclick="window.location='VideoAnalysis.html?tab=health'" style="cursor:pointer;" title="See full Health analysis">
+        <img src="${METRIC_ICONS[k].src}" alt="${METRIC_ICONS[k].name}"/>
+        <div class="vos-metric-v2-tx">
+          <div class="vos-metric-v2-name">${METRIC_ICONS[k].name}</div>
+          <div class="vos-metric-v2-cta">${CTAS[k]}</div>
+          <div class="vos-metric-badge ${badgeClass}">${badgeLabel}</div>
+        </div>
+      </div>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="vos-lead">
+      <div class="vos-thumb"><img src="${v.photo}" alt="${v.title}" loading="lazy"/></div>
+      <div class="vos-lead-tx">
+        <div class="vos-lead-name" contenteditable="true" spellcheck="false" title="Click to rename" onclick="event.stopPropagation();" onblur="this.textContent=this.textContent.trim()||'${v.title.replace(/'/g,"\\'")}';" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${v.title}</div>
+        <div class="vos-lead-date">${v.date.replace(/,.*/,'')}</div>
+        ${v.attachedHorse
+          ? `<div class="vos-lead-sub vos-lead-attached">&#10003; ${v.attachedHorse}</div>`
+          : `<div class="vos-lead-sub vos-lead-link" onclick="event.stopPropagation(); openAttachToProfile && openAttachToProfile();">Attach to profile &rarr;</div>`}
+      </div>
+    </div>
+    <div class="vos-metrics">${metricsHtml}</div>
+    ${v.attachedHorse
+      ? `<a class="vos-attach" href="VideoAnalysis.html?tab=health" onclick="event.stopPropagation();">
+          <span class="vos-attach-ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          See<br class="vos-attach-br"/>Analysis &rarr;
+        </a>`
+      : `<a class="vos-attach" href="Subscription.html" onclick="event.stopPropagation();">
+          <span class="vos-attach-ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          See<br class="vos-attach-br"/>Analysis &rarr;
+        </a>`}
+  `;
+  vList.appendChild(el);
+});
+
+/* ── Attention tile carousel (stride week-over-week) ─────── */
+const ATTENTION_HORSES = [
+  { name:'Blesi', note:'stride shift this week', last:74, now:79 },
+  { name:'Reykur', note:'stride & hips shift', last:88, now:91 },
+  { name:'Solkraft', note:'steady stride trend', last:94, now:96 },
+];
+(function(){
+  const bodyEl = document.getElementById('attn-body');
+  const strideEl = document.getElementById('attn-stride');
+  const dotsEl = document.getElementById('attn-dots');
+  const slideEl = document.getElementById('attn-slide');
+  if (!bodyEl) return;
+  let i = 0;
+  ATTENTION_HORSES.forEach((h, idx) => {
+    const d = document.createElement('span');
+    d.className = 'itd' + (idx === 0 ? ' active' : '');
+    d.onclick = () => go(idx);
+    dotsEl.appendChild(d);
+  });
+  function render(idx) {
+    const h = ATTENTION_HORSES[idx];
+    bodyEl.innerHTML = `<strong>${h.name}</strong> \u00b7 ${h.note}`;
+    strideEl.innerHTML = `<span class="val">${h.last}% \u2192 ${h.now}%</span><span class="delta">+${h.now - h.last} pts vs last week</span>`;
+    [...dotsEl.children].forEach((d, di) => d.classList.toggle('active', di === idx));
+  }
+  function go(idx) {
+    if (idx === i || slideEl.dataset.animating === '1') return;
+    slideEl.dataset.animating = '1';
+    slideEl.classList.remove('in-right','out-left');
+    slideEl.classList.add('out-left');
+    setTimeout(() => {
+      i = idx;
+      render(i);
+      slideEl.classList.remove('out-left');
+      slideEl.classList.add('in-right');
+      requestAnimationFrame(() => requestAnimationFrame(() => { slideEl.classList.remove('in-right'); slideEl.dataset.animating = '0'; }));
+    }, 260);
+  }
+  render(0);
+  setInterval(() => go((i + 1) % ATTENTION_HORSES.length), 4500);
+})();
+
+/* ── Render My Profiles (Top 4) ──────────────────────────── */
+const MY_PROFILES = [
+  { name:'Blesi', initials:'Bl', starred:true, time:'2d ago', photo:'../assets/photos/horse-jumping-bay.jpg', summary:'Showed slight stride asymmetry this week. Hips and head stayed steady; flexibility is worth a closer look.' },
+  { name:'Perla fra Akureyri', initials:'Pe', starred:true, time:'1w ago', photo:'../assets/photos/horse-dressage-formal.jpg', summary:'Steady across all four \u2014 stride, hips, head and flexibility all in baseline.' },
+  { name:'Reykur', initials:'Re', starred:false, time:'3d ago', photo:'../assets/photos/horse-dark-trot.jpg', summary:'Showing some shift in stride and hips; head and flexibility look fine.' },
+  { name:'Solkraft', initials:'So', starred:false, time:'5d ago', photo:'../assets/photos/horse-white-riding.jpg', summary:'Steady on stride and hips; head carriage worth a quick look on the next session.' },
+];
+const mypGrid = document.getElementById('myp-grid');
+MY_PROFILES.forEach(p => {
+  const el = document.createElement('div');
+  el.className = 'myp-card';
+  el.innerHTML = `
+    ${p.starred ? `<svg class="myp-star" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 9 22 9 16.5 13.5 18.5 21 12 16.5 5.5 21 7.5 13.5 2 9 9 9"/></svg>` : ''}
+    <div class="myp-card-head">
+      <div class="myp-avatar-wrap">
+        <img class="myp-avatar" src="${p.photo}" alt="${p.name}"/>
+      </div>
+      <div class="myp-card-tx">
+        <div class="myp-name">${p.name}</div>
+        <div class="myp-time">${p.time}</div>
+      </div>
+    </div>
+    <div class="myp-summary">${p.summary}</div>
+  `;
+  mypGrid.appendChild(el);
+});
+
+/* ── Render Recently Created Segments ────────────────────── */
+const SEGMENTS = [
+  { name:'Solkraft', gait:'Trot', status:'analyzed', photo:'../assets/photos/horse-white-riding.jpg', metrics:{stride:'steady',hips:'steady',head:'watch',flex:'steady'}, values:{stride:'96%',hips:'94%',head:'81%',flex:'92%'} },
+  { name:'Perla', gait:'Walk', status:'processing', photo:'../assets/photos/horse-dressage-formal.jpg' },
+  { name:'Blesi', gait:'Canter', status:'analyzed', photo:'../assets/photos/horse-jumping-bay.jpg', metrics:{stride:'watch',hips:'steady',head:'steady',flex:'watch'}, values:{stride:'79%',hips:'93%',head:'90%',flex:'77%'} },
+  { name:'Ryta', gait:'T\u00f6lt', status:'analyzed', photo:'../assets/photos/horse-dark-trot.jpg', metrics:{stride:'steady',hips:'watch',head:'steady',flex:'steady'}, values:{stride:'95%',hips:'80%',head:'91%',flex:'93%'} },
+  { name:'Vinur', gait:'Pace', status:'processing', photo:'../assets/photos/horse-training-lead.jpg' },
+];
+const segList = document.getElementById('segments-list');
+const METRIC_ABBR = { stride:'Stride', hips:'Hips', head:'Head', flex:'Flex' };
+SEGMENTS.forEach((s, idx) => {
+  const el = document.createElement('div');
+  el.className = 'rcs-card';
+  el.onclick = () => window.location = 'VideoAnalysis.html?tab=health';
+  const isProcessing = s.status === 'processing';
+  const statusHtml = isProcessing
+    ? `<div class="rcs-status processing"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg>Processing</div>`
+    : `<div class="rcs-status"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="var(--success-600,#16a34a)" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>Analyzed</div>`;
+  const glanceHtml = isProcessing
+    ? `<div class="rcs-glance-pending">At a glance &middot; pending</div>`
+    : (() => {
+        const glanceGrid = `<div class="rcs-glance-grid">${['stride','hips','head','flex'].map(k => `<div class="rcs-glance-item"><span class="rcs-dot ${s.metrics[k]}"></span>${METRIC_ABBR[k]}: <span class="val ${s.metrics[k]}">${s.values[k]}</span></div>`).join('')}</div>`;
+        return idx > 0
+          ? `<div class="stride-data-gate rcs-glance-gate">${glanceGrid}<div class="stride-data-gate-overlay"><a class="stride-unlock-btn" href="Subscription.html" onclick="event.stopPropagation();"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.2-2.4"/></svg>Unlock full analysis</a></div></div>`
+          : glanceGrid;
+      })();
+  el.innerHTML = `
+    <div class="rcs-thumb"><img src="${s.photo}" alt="${s.name} \u2014 ${s.gait}" loading="lazy"/></div>
+    <div class="rcs-title">${s.name} &mdash; ${s.gait.toLowerCase()}</div>
+    ${statusHtml}
+    <div class="rcs-divider"></div>
+    <div class="rcs-glance-label">At a Glance</div>
+    ${glanceHtml}
+  `;
+  segList.appendChild(el);
+});
+
+/* ── Attach-to-profile selector ─────────────────────────── */
+const ATTACH_HORSES = [
+  { name:'Thor',    photo:'../assets/photos/horse-white-riding.jpg' },
+  { name:'Bella',   photo:'../assets/photos/horse-dressage-formal.jpg' },
+  { name:'Rökkur',  photo:'../assets/photos/horse-dark-trot.jpg' },
+  { name:'Luna',    photo:'../assets/photos/horse-jumping-bay.jpg' },
+  { name:'Stormur', photo:'../assets/photos/horse-warmup-bay.jpg' },
+  { name:'Dagur',   photo:'../assets/photos/horse-training-lead.jpg' },
+  { name:'Breki',   photo:'../assets/photos/horse-center-bay.jpg' },
+];
+(function(){
+  const list = document.getElementById('attach-list');
+  if (!list) return;
+  ATTACH_HORSES.forEach(h => {
+    const b = document.createElement('button');
+    b.className = 'attach-item';
+    b.onclick = () => window.location = 'HorseDetail.html';
+    b.innerHTML = `
+      <img src="${h.photo}" alt="${h.name}"/>
+      <span class="attach-item-name">${h.name}</span>
+      <span class="attach-item-arrow"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>`;
+    list.appendChild(b);
+  });
+})();
+function openAttachToProfile() {
+  document.getElementById('attach-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeAttachToProfile() {
+  document.getElementById('attach-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAttachToProfile(); });
+
+/* ── New menu toggle ────────────────────────────────────── */
+function toggleNewMenu() {
+  const dd = document.getElementById('new-dropdown');
+  dd.classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#new-btn') && !e.target.closest('#new-dropdown')) {
+    document.getElementById('new-dropdown').classList.remove('open');
+  }
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+
+/* ── Health chips ────────────────────────────────────────── */
+const HEALTH_CHIPS = [
+  { label:'Movement Analysis Loop', active:true },
+  { label:'Head & Pelvis Movement', active:false },
+  { label:'Limb Load', active:false },
+  { label:'Stride Characteristics', active:false },
+  { label:'Joint Angles', active:false },
+  { label:'Head / Pelvis / Elevation', active:false },
+  { label:'Frontal Analysis', active:false },
+];
+const chipsEl = document.getElementById('health-chips');
+if (chipsEl) {
+  HEALTH_CHIPS.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'health-chip' + (c.active ? '' : ' inactive');
+    btn.textContent = c.label;
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.health-chip').forEach(b => b.classList.add('inactive'));
+      this.classList.remove('inactive');
+    });
+    chipsEl.appendChild(btn);
+  });
+}
+
+/* ── Render health metrics ──────────────────────────────── */
+/* ── Render performance metrics ─────────────────────────── */
+const lockIcon = `<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+const pGrid = document.getElementById('perf-grid');
+PERF.forEach(m => {
+  const el = document.createElement('div');
+  el.className = 'metric-card locked';
+  el.innerHTML = `<div class="metric-icon">${lockIcon}</div><div><div class="metric-name">${m.name}</div><div class="metric-sub">${m.sub}</div></div>`;
+  pGrid.appendChild(el);
+});
+
+/* ── Render VOD carousel ────────────────────────────────── */
+const vod = document.getElementById('vod-carousel');
+VOD.forEach(v => {
+  const el = document.createElement('div');
+  el.className = 'vod-card';
+  el.innerHTML = `
+    <div class="vod-thumb-wrap">
+      <img src="${v.cover}" alt="${v.title}" loading="lazy"/>
+      <div class="vod-thumb-overlay"></div>
+      ${v.live ? '<span class="vod-badge-live">LIVE</span>' : ''}
+    </div>
+    <div class="vod-info">
+      <div class="vod-date">${v.date}</div>
+      <div class="vod-card-title">${v.title}</div>
+      <div class="vod-actions">
+        <button class="vod-watch"><svg width="10" height="10" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg> Watch</button>
+        <button class="vod-share"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+      </div>
+    </div>`;
+  el.onclick = () => window.location = 'VOD.html';
+  el.querySelector('.vod-watch').onclick = e => { e.stopPropagation(); window.location = 'VOD.html'; };
+  vod.appendChild(el);
+});
+
+/* ── Horse filter chips ─────────────────────────────────── */
+document.querySelectorAll('.horse-chip').forEach(chip => {
+  chip.addEventListener('click', function() {
+    document.querySelectorAll('.horse-chip').forEach(c => c.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+}); // end DOMContentLoaded
+</script>
+
+<!-- ── AI Chat Panel ──────────────────────────────────────── -->
+<div class="ai-overlay" id="ai-overlay" onclick="handleOverlayClick(event)"></div>
+<div class="ai-panel" id="ai-panel">
+  <div class="ai-panel-head">
+    <div class="ai-panel-avatar">
+      <img src="../assets/brand/icon-white.svg" style="width:22px;height:22px;object-fit:contain;filter:brightness(0) invert(1);" alt="AI"/>
+    </div>
+    <div>
+      <div class="ai-panel-name">Alendis AI</div>
+      <div class="ai-panel-status"><span class="ai-status-dot"></span>Online · Equestrian specialist</div>
+    </div>
+    <button class="ai-close" onclick="closeAIChat()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="ai-msgs" id="ai-msgs">
+    <div class="ai-empty" id="ai-empty">
+      <div class="ai-empty-av">
+        <img src="../assets/brand/icon-white.svg" style="width:40px;height:40px;object-fit:contain;filter:brightness(0) invert(1);" alt=""/>
+      </div>
+      <h2>Hello! 👋</h2>
+      <p>Ask me anything about horses, gaits, biomechanics, training, and equestrian topics!</p>
+      <div class="ai-sugg-label">Suggested questions</div>
+      <button class="ai-sugg" onclick="aiSend('What does stride symmetry mean?')"><span class="ai-sugg-icon">⚖️</span><span style="flex:1">What does stride symmetry mean?</span><svg width="13" height="13" fill="none" stroke="var(--text-dis)" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button class="ai-sugg" onclick="aiSend('How can I improve my horse\'s tölt?')"><span class="ai-sugg-icon">🐎</span><span style="flex:1">How can I improve my horse's tölt?</span><svg width="13" height="13" fill="none" stroke="var(--text-dis)" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button class="ai-sugg" onclick="aiSend('What is a healthy symmetry score?')"><span class="ai-sugg-icon">📊</span><span style="flex:1">What is a healthy symmetry score?</span><svg width="13" height="13" fill="none" stroke="var(--text-dis)" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button class="ai-sugg" onclick="aiSend('Explain ROM in gait analysis')"><span class="ai-sugg-icon">🔬</span><span style="flex:1">Explain ROM in gait analysis</span><svg width="13" height="13" fill="none" stroke="var(--text-dis)" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button class="ai-sugg" onclick="aiSend('When should I call a vet?')"><span class="ai-sugg-icon">🩺</span><span style="flex:1">When should I call a vet?</span><svg width="13" height="13" fill="none" stroke="var(--text-dis)" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button class="ai-sugg" onclick="aiSend('How often should I record sessions?')"><span class="ai-sugg-icon">📅</span><span style="flex:1">How often should I record sessions?</span><svg width="13" height="13" fill="none" stroke="var(--text-dis)" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+    <div id="ai-convo" style="display:none;"></div>
+  </div>
+  <div class="ai-input-bar">
+    <div class="ai-input-wrap">
+      <input class="ai-inp" id="ai-inp" placeholder="Ask anything about your horse…" onkeydown="if(event.key==='Enter')aiSend()" oninput="document.getElementById('ai-send').disabled=!this.value.trim()"/>
+      <button class="ai-send" id="ai-send" disabled onclick="aiSend()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── AI Chat logic ───────────────────────────────────────── */
+function openAIChat() {
+  document.getElementById('ai-panel').classList.add('open');
+  document.getElementById('ai-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('ai-inp').focus(), 320);
+}
+function closeAIChat() {
+  document.getElementById('ai-panel').classList.remove('open');
+  document.getElementById('ai-overlay').classList.remove('open');
+}
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('ai-overlay')) closeAIChat();
+}
+// Auto-open chat when redirected from another page (?chat=1)
+if (new URLSearchParams(location.search).get('chat')) {
+  window.addEventListener('DOMContentLoaded', () => setTimeout(openAIChat, 150));
+}
+
+const aiMessages = [];
+let aiLoading = false;
+
+function aiRender() {
+  const convo = document.getElementById('ai-convo');
+  const empty = document.getElementById('ai-empty');
+  if (aiMessages.length === 0) {
+    empty.style.display = 'flex';
+    convo.style.display = 'none';
+  } else {
+    empty.style.display = 'none';
+    convo.style.display = 'block';
+    convo.innerHTML = aiMessages.map(m => `
+      <div class="ai-msg-row ${m.role === 'user' ? 'user' : ''}">
+        ${m.role === 'assistant' ? '<div class="ai-msg-av"><img src="../assets/brand/icon-white.svg" style="width:16px;height:16px;object-fit:contain;" alt=""/></div>' : ''}
+        <div class="ai-bubble ${m.role === 'user' ? 'user' : 'bot'}">${m.content.replace(/\n/g,'<br>')}</div>
+      </div>`).join('') +
+      (aiLoading ? '<div class="ai-msg-row"><div class="ai-msg-av"><img src="../assets/brand/icon-white.svg" style="width:16px;height:16px;object-fit:contain;" alt=""/></div><div class="ai-typing"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div></div>' : '');
+    const msgs = document.getElementById('ai-msgs');
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+}
+
+async function aiSend(text) {
+  const inp = document.getElementById('ai-inp');
+  const q = (text || inp.value).trim();
+  if (!q || aiLoading) return;
+  inp.value = '';
+  document.getElementById('ai-send').disabled = true;
+  aiMessages.push({ role: 'user', content: q });
+  aiLoading = true;
+  aiRender();
+  try {
+    const sys = 'You are Alendis AI, an expert equestrian biomechanics assistant. You help horse owners, trainers, and veterinarians understand gait analysis, biomechanics, performance metrics, and horse health. Keep answers concise, practical, and conversational. Use metric data when helpful.';
+    const reply = await window.claude.complete({ messages: [{ role: 'user', content: sys + '\n\nUser question: ' + q }] });
+    aiMessages.push({ role: 'assistant', content: reply });
+  } catch(e) {
+    aiMessages.push({ role: 'assistant', content: 'Sorry, I couldn\'t connect right now. Please try again.' });
+  }
+  aiLoading = false;
+  aiRender();
+}
+
+/* ── Tweaks: user-state switch ──────────────────────────── */
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "userState": "returning"
+}/*EDITMODE-END*/;
+let tweaks = Object.assign({}, TWEAK_DEFAULTS);
+
+function applyUserState(state) {
+  const ws = document.getElementById('workspace');
+  const isNew = state === 'new';
+  ws.classList.toggle('is-new', isNew);
+  // Sidebar usage reflects zero sessions for a brand-new user
+  const uc = document.getElementById('usage-count');
+  const uf = document.getElementById('usage-fill');
+  if (uc && uf) {
+    uc.textContent = (isNew ? '0' : '1') + ' / 2 analyses';
+    uf.style.width = (isNew ? 0 : 50) + '%';
+  }
+  // Reflect selected state in the tweaks segmented control
+  document.querySelectorAll('.seg [data-state]').forEach(b => {
+    b.classList.toggle('active', b.dataset.state === state);
+  });
+}
+
+function setUserState(state) {
+  tweaks.userState = state;
+  applyUserState(state);
+  try { window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { userState: state } }, '*'); } catch(e) {}
+}
+
+/* Tweaks host protocol */
+window.addEventListener('message', (e) => {
+  const d = e.data || {};
+  if (d.type === '__activate_edit_mode') document.getElementById('tweaks-panel').classList.add('open');
+  else if (d.type === '__deactivate_edit_mode') document.getElementById('tweaks-panel').classList.remove('open');
+});
+function closeTweaks() {
+  document.getElementById('tweaks-panel').classList.remove('open');
+  try { window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*'); } catch(e) {}
+}
+
+applyUserState(tweaks.userState);
+try { window.parent.postMessage({ type: '__edit_mode_available' }, '*'); } catch(e) {}
+
+/* ── Scheduling calendar ────────────────────────────────── */
+(function(){
+  const HORSES = ['Thor','Bella','Rökkur','Luna','Stormur','Dagur','Breki'];
+  const TYPES = {
+    horse: { label:'Horse',       emoji:'\ud83d\udc34', color:'#7C5CFF' },
+    ride:  { label:'Ride',        emoji:'\ud83c\udfc7', color:'#2F6BFF' },
+    vet:   { label:'Vet/Farrier', emoji:'\ud83e\ude7a', color:'#E0A100' },
+    video: { label:'Video',      emoji:'\ud83d\udcf9', color:'#22C55E' },
+    other: { label:'Other',      emoji:'\ud83d\uddd2\ufe0f', color:'#9CA3AF' },
+  };
+  const LS_KEY = ((typeof tweaks !== 'undefined' && tweaks.userState === 'new') ? 'alendis.cal.events.new' : 'alendis.cal.events');
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  const grid = document.getElementById('cal-grid');
+  const titleEl = document.getElementById('cal-title');
+  const agenda = document.getElementById('cal-agenda');
+  if (!grid || !titleEl || !agenda) return;
+
+  const isoOf = (y,m,d) => `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const todayIso = (() => { const t = new Date(); return isoOf(t.getFullYear(), t.getMonth(), t.getDate()); })();
+  const fmtLong = (iso) => new Date(iso+'T00:00:00').toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+  const escapeHtml = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const uid = () => Math.random().toString(36).slice(2);
+
+  function loadEvents(){ try { return JSON.parse(localStorage.getItem(LS_KEY)) || null; } catch(e){ return null; } }
+  function saveEvents(){ try { localStorage.setItem(LS_KEY, JSON.stringify(events)); } catch(e){} }
+
+  let events = loadEvents();
+  if (!events) {
+    if (LS_KEY.endsWith('.new')) {
+      // Brand-new user: start with an empty calendar.
+      events = [];
+      saveEvents();
+    } else {
+    const t = new Date();
+    const mk = (off,note,horse,type) => { const d = new Date(t); d.setDate(t.getDate()+off); return { id:uid(), date:isoOf(d.getFullYear(),d.getMonth(),d.getDate()), note, horse, type }; };
+    events = [
+      mk(0,  'Morning session',  'Thor',    'ride'),
+      mk(1,  'Dressage practice','Bella',   'ride'),
+      mk(3,  'Farrier visit',    'Rökkur',  'vet'),
+      mk(8,  'Regional show',    'Luna',    'ride'),
+      mk(-3, 'Recovery walk',    'Stormur', 'ride'),
+    ];
+    saveEvents();
+    }
+  } else {
+    // Migrate legacy events (old type keys / 'title' field) to the current schema.
+    const TYPE_MIGRATE = { session:'ride', training:'ride', show:'ride' };
+    let migrated = false;
+    events.forEach(e => {
+      if (e.note === undefined && e.title !== undefined) { e.note = e.title; delete e.title; migrated = true; }
+      if (!TYPES[e.type]) { e.type = TYPE_MIGRATE[e.type] || 'other'; migrated = true; }
+      if (e.horse === undefined) { e.horse = ''; migrated = true; }
+    });
+    if (migrated) saveEvents();
+  }
+
+  const typeOf = (k) => TYPES[k] || TYPES.other;
+
+  const now = new Date();
+  let view = new Date(now.getFullYear(), now.getMonth(), 1);
+  let selected = todayIso;
+  let formOpen = false;
+  let formType = 'other';
+  let filterTags = [];
+  let filterHorses = [];
+
+  function visibleEvents(list){
+    return list.filter(e => (!filterTags.length || filterTags.includes(e.type)) && (!filterHorses.length || filterHorses.includes(e.horse)));
+  }
+
+  function renderFilters(){
+    const box = document.getElementById('cal-filters');
+    if (!box) return;
+    const tagChips = Object.entries(TYPES).map(([k,v]) => `<div class="cal-filter-chip${filterTags.includes(k)?' active':''}" data-kind="tag" data-val="${k}"><span class="fdot" style="background:${v.color}"></span>${v.emoji} ${v.label}</div>`).join('');
+    const horseChips = HORSES.map(h => `<div class="cal-filter-chip${filterHorses.includes(h)?' active':''}" data-kind="horse" data-val="${h}">${h}</div>`).join('');
+    box.innerHTML = tagChips + '<div class="cal-filter-sep"></div>' + horseChips;
+    box.querySelectorAll('.cal-filter-chip').forEach(chip => chip.addEventListener('click', () => {
+      const kind = chip.dataset.kind, val = chip.dataset.val;
+      const arr = kind === 'tag' ? filterTags : filterHorses;
+      const i = arr.indexOf(val);
+      if (i === -1) arr.push(val); else arr.splice(i,1);
+      render();
+    }));
+  }
+
+  function renderGrid(){
+    const y = view.getFullYear(), m = view.getMonth();
+    titleEl.textContent = MONTHS[m] + ' ' + y;
+    const startDow = (new Date(y,m,1).getDay() + 6) % 7; // Monday = 0
+    const daysInMonth = new Date(y, m+1, 0).getDate();
+    const prevDays = new Date(y, m, 0).getDate();
+    grid.innerHTML = '';
+    for (let i=0; i<42; i++){
+      const cell = document.createElement('div');
+      let dayNum, iso = null, muted = false;
+      if (i < startDow) { dayNum = prevDays - startDow + 1 + i; muted = true; }
+      else if (i >= startDow + daysInMonth) { dayNum = i - startDow - daysInMonth + 1; muted = true; }
+      else { dayNum = i - startDow + 1; iso = isoOf(y, m, dayNum); }
+      cell.className = 'cal-day' + (muted ? ' muted' : '');
+      if (iso === todayIso) cell.classList.add('today');
+      if (iso && iso === selected) cell.classList.add('selected');
+      const dayEvents = iso ? visibleEvents(events.filter(e => e.date === iso)) : [];
+      const dots = dayEvents.slice(0,4).map(e => `<span class="cal-dot" style="background:${typeOf(e.type).color}"></span>`).join('');
+      const noteHtml = (expanded && dayEvents.length) ? `<div class="cal-day-note">${escapeHtml(dayEvents[0].note)}</div>` : '';
+      if (dayEvents.length) cell.title = dayEvents.map(e => `${typeOf(e.type).emoji} ${e.note}`).join('\n');
+      cell.innerHTML = `<div class="cal-daynum">${dayNum}</div>` + noteHtml + (dots ? `<div class="cal-dots">${dots}</div>` : '');
+      if (iso && !muted) cell.addEventListener('click', () => { selected = iso; formOpen = false; if (!expanded) { expanded = true; localStorage.setItem('alendis.cal.expanded','1'); applyExpanded(); } render(); });
+      grid.appendChild(cell);
+    }
+    renderFilters();
+    // If selected day is off this month view, keep highlight only when visible — no action needed.
+  }
+
+  function renderAgenda(){
+    const dayEvents = events.filter(e => e.date === selected);
+    let html = `<div class="cal-agenda-head"><div class="cal-agenda-date">${fmtLong(selected)}</div><button class="cal-add-btn" id="cal-add"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add note</button></div>`;
+    if (formOpen) {
+      html += `<div class="cal-form">
+        <input id="cal-f-title" type="text" placeholder="Note — e.g. Farrier visit, felt a bit off at trot" autocomplete="off"/>
+        <div class="cal-type-picker">${Object.entries(TYPES).map(([k,v]) => `<div class="cal-type-opt${k===formType?' active':''}" data-type="${k}"><span class="cal-type-dot" style="background:${v.color}"></span>${v.emoji} ${v.label}</div>`).join('')}</div>
+        <select id="cal-f-horse"><option value="">\u2014 No horse \u2014</option>${HORSES.map(h => `<option>${h}</option>`).join('')}</select>
+        <div class="cal-form-actions"><button class="cal-btn-cancel" id="cal-cancel">Cancel</button><button class="cal-btn-save" id="cal-save">Save note</button></div>
+      </div>`;
+    }
+    if (dayEvents.length) {
+      html += dayEvents.map(e => `<div class="cal-event"><div class="cal-event-bar" style="background:${typeOf(e.type).color}"></div><div class="cal-event-body"><div class="cal-event-title">${escapeHtml(e.note)}</div><div class="cal-event-meta"><span>${typeOf(e.type).emoji} ${typeOf(e.type).label}</span>${e.horse ? `<span>\u00b7</span><span>${escapeHtml(e.horse)}</span>` : ''}</div></div>${e.type==='video' ? '' : `<button class="cal-event-del" data-id="${e.id}" aria-label="Delete note"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`}</div>`).join('');
+    } else if (!formOpen) {
+      html += `<div class="cal-empty">No notes yet. Click "Add note" to log something about this day.</div>`;
+    }
+    agenda.innerHTML = html;
+
+    const addBtn = document.getElementById('cal-add');
+    if (addBtn) addBtn.addEventListener('click', () => { formOpen = true; formType = 'other'; render(); setTimeout(() => { const i = document.getElementById('cal-f-title'); if (i) i.focus(); }, 0); });
+    const cancel = document.getElementById('cal-cancel');
+    if (cancel) cancel.addEventListener('click', () => { formOpen = false; render(); });
+    agenda.querySelectorAll('.cal-type-opt').forEach(o => o.addEventListener('click', () => {
+      formType = o.dataset.type;
+      agenda.querySelectorAll('.cal-type-opt').forEach(x => x.classList.toggle('active', x.dataset.type === formType));
+    }));
+    const saveBtn = document.getElementById('cal-save');
+    if (saveBtn) saveBtn.addEventListener('click', () => {
+      const note = (document.getElementById('cal-f-title').value || '').trim() || TYPES[formType].label;
+      const horse = document.getElementById('cal-f-horse').value;
+      events.push({ id:uid(), date:selected, note, horse, type:formType });
+      saveEvents(); formOpen = false; render();
+    });
+    agenda.querySelectorAll('.cal-event-del').forEach(b => b.addEventListener('click', () => {
+      events = events.filter(e => e.id !== b.dataset.id); saveEvents(); render();
+    }));
+  }
+
+  function render(){ renderGrid(); renderAgenda(); }
+
+  // Compact (reduced) by default, expandable to full size
+  const card = grid.closest('.cal-card');
+  const top = card.closest('.workspace-top');
+  const expandBtn = document.getElementById('cal-expand');
+  const ICON_EXPAND = '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+  const ICON_COLLAPSE = '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+  let expanded = localStorage.getItem('alendis.cal.expanded') === '1';
+  function applyExpanded(){
+    card.classList.toggle('compact', !expanded);
+    if (top) top.classList.toggle('cal-expanded', expanded);
+    expandBtn.innerHTML = expanded ? ICON_COLLAPSE : ICON_EXPAND;
+    expandBtn.setAttribute('aria-label', expanded ? 'Collapse calendar' : 'Expand calendar');
+  }
+  expandBtn.addEventListener('click', () => { expanded = !expanded; localStorage.setItem('alendis.cal.expanded', expanded ? '1' : '0'); applyExpanded(); });
+  applyExpanded();
+
+  document.getElementById('cal-prev').addEventListener('click', () => { view.setMonth(view.getMonth()-1); renderGrid(); });
+  document.getElementById('cal-next').addEventListener('click', () => { view.setMonth(view.getMonth()+1); renderGrid(); });
+  document.getElementById('cal-today').addEventListener('click', () => { const t = new Date(); view = new Date(t.getFullYear(), t.getMonth(), 1); selected = todayIso; formOpen = false; render(); });
+
+  render();
+})();
+</script>
+<!-- ── Tweaks panel ───────────────────────────────────────── -->
+<div class="tweaks-panel" id="tweaks-panel">
+  <div class="tweaks-head">
+    <h3>Tweaks</h3>
+    <button class="tweaks-close" onclick="closeTweaks()" aria-label="Close tweaks">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="tweaks-label">User state</div>
+  <div class="seg">
+    <button data-state="new" onclick="setUserState('new')">New user</button>
+    <button data-state="returning" onclick="setUserState('returning')">Returning</button>
+  </div>
+  <div class="tweaks-hint">Switch between an empty first-run workspace and a returning user with sessions.</div>
+</div>
+
+<script>
+/* ── AI Insight follows the selected horse chip ─────────── */
+(function(){
+  const INSIGHTS = {
+    'All':     { label:'AI Insight · Your Herd', body:"Your herd's stride symmetry improved <strong>+2%</strong> this week. Beat balance in Tölt is now <strong>95.1%</strong>.", sub:'Overall herd performance is trending upward this week.' },
+    'Thor':    { label:'AI Insight · Thor',    body:"Thor's stride symmetry is <strong>96.8%</strong> — his best month yet. Tölt beat balance holds steady at <strong>94%</strong>.", sub:'Consistent, even loading across all four limbs.' },
+    'Bella':   { label:'AI Insight · Bella',   body:"Bella's free-walk range of motion is up <strong>+5%</strong>. Dressage cadence is smooth and symmetric.", sub:'Great progress in suppleness over the last 3 sessions.' },
+    'Rökkur':  { label:'AI Insight · Rökkur',  body:"Rökkur's competition-prep beat balance reached <strong>91.5%</strong>. Watch left-fore push-off slightly.", sub:'Nearly competition-ready — one area to monitor.' },
+    'Luna':    { label:'AI Insight · Luna',    body:"Luna's jumping approach symmetry is <strong>88.3%</strong>. Landing impact is even on both forelimbs.", sub:'Solid balance through the warm-up course.' },
+    'Stormur': { label:'AI Insight · Stormur', body:"Stormur's recovery walks show a <strong>+3%</strong> symmetry gain. Loading is normalising well.", sub:'Rehab is trending in the right direction.' },
+    'Dagur':   { label:'AI Insight · Dagur',   body:"Dagur's groundwork foundation is building — stride regularity now <strong>87%</strong>.", sub:'Keep reinforcing rhythm in the next sessions.' },
+    'Breki':   { label:'AI Insight · Breki',   body:"Breki's pelvis movement is well balanced with symmetric propulsion from both hindlimbs.", sub:'A steady, dependable mover this week.' },
+  };
+  const lbl = document.getElementById('ai-insight-label');
+  const body = document.getElementById('ai-insight-body');
+  const sub = document.getElementById('ai-insight-sub');
+  function updateInsight(name){
+    const d = INSIGHTS[name] || INSIGHTS['All'];
+    if (lbl) lbl.textContent = d.label;
+    if (body) body.innerHTML = d.body;
+    if (sub) sub.textContent = d.sub;
+  }
+  document.querySelectorAll('.horse-filters .horse-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.horse-filters .horse-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      updateInsight(chip.textContent.trim());
+    });
+  });
+})();
+</script>
+
+<script src="toast.js"></script>
+<script src="freemium-bar.js"></script>
+</body>
+</html>

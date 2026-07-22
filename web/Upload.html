@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Alendis · Upload Video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"/>
+<style>
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+:root {
+  --bg:#F4F5F7; --surface:#FFFFFF; --border:rgba(0,0,0,0.07); --border-strong:rgba(0,0,0,0.13);
+  --text-1:#111827; --text-2:#4B5563; --text-3:#6B7280; --text-dis:#9CA3AF;
+  --info-500:#0EA5E9; --info-600:#0C8ECB; --info-400-dk:#5DC2F1;
+  --neutral-950:#0A0A0A; --neutral-900:#111111; --neutral-800:#1F1F1F;
+  --danger-500:#EF4444;
+  --success-600:#1B9047; --success-bg:rgba(34,197,94,0.1);
+  --ai-500:#8B5CF6; --ai-600:#7C3AED;
+  --pro-500:#2563EB; --pro-400:#3B82F6;
+  --r-sm:4px; --r-md:8px; --r-lg:12px; --r-xl:16px; --r-2xl:20px;
+  --sidebar-w:240px; --topbar-h:56px;
+  --font-sans:"Inter",-apple-system,sans-serif;
+  --font-metric:"Space Grotesk","Inter",sans-serif;
+}
+html,body { height:100%; background:var(--bg); font-family:var(--font-sans); color:var(--text-1); -webkit-font-smoothing:antialiased; }
+
+.shell { display:flex; height:100vh; overflow:hidden; }
+
+/* ── Sidebar ────────────────────────────────────────────── */
+.sidebar { width:var(--sidebar-w); flex-shrink:0; background:var(--neutral-950); display:flex; flex-direction:column; height:100vh; overflow-y:auto; position:relative; z-index:20; }
+.sidebar::-webkit-scrollbar { width:0; }
+.sidebar-logo { padding:20px 20px 16px; display:flex; align-items:center; border-bottom:1px solid rgba(255,255,255,0.06); flex-shrink:0; }
+.sidebar-logo img { height:35px; width:auto; }
+.sidebar-new-btn { margin:16px 16px 8px; display:flex; align-items:center; justify-content:center; gap:6px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:var(--r-md); padding:9px 16px; color:#fff; font:600 13px/1 var(--font-sans); cursor:pointer; }
+.sidebar-section-label { padding:16px 16px 6px; font:600 10px/1 var(--font-sans); letter-spacing:1.2px; text-transform:uppercase; color:rgba(255,255,255,0.3); }
+.nav-item { display:flex; align-items:center; gap:10px; padding:8px 16px; border-radius:var(--r-md); margin:1px 8px; font:500 13px/1.3 var(--font-sans); color:rgba(255,255,255,0.55); cursor:pointer; text-decoration:none; transition:background 120ms,color 120ms; position:relative; }
+.nav-item:hover { background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.85); }
+.nav-item.active { background:rgba(93,194,241,0.12); color:var(--info-400-dk); }
+.nav-item.active::before { content:''; position:absolute; left:-8px; top:50%; transform:translateY(-50%); width:3px; height:20px; border-radius:0 2px 2px 0; background:var(--info-400-dk); }
+.nav-item svg { flex-shrink:0; opacity:0.8; }
+.sidebar-divider { height:1px; background:rgba(255,255,255,0.06); margin:8px 16px; }
+.sidebar-bottom { margin-top:auto; padding:12px; border-top:1px solid rgba(255,255,255,0.06); }
+.usage-widget { margin:0 0 10px; padding:12px; border-radius:var(--r-lg); background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); }
+.usage-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.usage-label { font:600 11px/1 var(--font-sans); color:rgba(255,255,255,0.85); display:flex; align-items:center; gap:6px; }
+.usage-count { font:600 11px/1 var(--font-metric); color:rgba(255,255,255,0.5); font-variant-numeric:tabular-nums; }
+.usage-bar { height:5px; border-radius:3px; background:rgba(255,255,255,0.12); overflow:hidden; margin-bottom:11px; }
+.usage-bar-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,#0EA5E9,#5DC2F1); }
+.usage-gopro { width:100%; display:flex; align-items:center; justify-content:center; gap:6px; padding:8px; border-radius:var(--r-md); background:linear-gradient(135deg,#0C8ECB,#0EA5E9); color:#fff; font:600 12px/1 var(--font-sans); border:none; cursor:pointer; text-decoration:none; transition:opacity 150ms; }
+.usage-gopro:hover { opacity:0.9; }
+.sidebar-user { display:flex; align-items:center; gap:10px; padding:8px; border-radius:var(--r-md); cursor:pointer; transition:background 120ms; }
+.sidebar-user:hover { background:rgba(255,255,255,0.06); }
+.sb-avatar { width:32px; height:32px; border-radius:50%; background:var(--info-500); color:#fff; display:flex; align-items:center; justify-content:center; font:700 13px/1 var(--font-sans); flex-shrink:0; }
+.sb-name { font:600 12px/1.3 var(--font-sans); color:#fff; }
+.sb-role { font:400 11px/1.2 var(--font-sans); color:rgba(255,255,255,0.4); }
+
+/* ── Main ───────────────────────────────────────────────── */
+.main { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+.topbar { height:var(--topbar-h); flex-shrink:0; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; padding:0 28px; z-index:10; }
+.topbar-back { display:flex; align-items:center; gap:6px; font:500 13px/1 var(--font-sans); color:var(--text-3); text-decoration:none; cursor:pointer; transition:color 120ms; }
+.topbar-back:hover { color:var(--text-1); }
+.topbar-spacer { flex:1; }
+.ai-btn { display:flex; align-items:center; gap:8px; background:linear-gradient(135deg,#6366f1,#8B5CF6); border-radius:var(--r-lg); padding:8px 14px; color:#fff; font:600 12px/1 var(--font-sans); cursor:pointer; border:none; transition:opacity 150ms; }
+.ai-btn:hover { opacity:0.9; }
+.user-avatar { width:32px; height:32px; border-radius:50%; background:var(--neutral-900); color:#fff; display:flex; align-items:center; justify-content:center; font:700 13px/1 var(--font-sans); cursor:pointer; flex-shrink:0; }
+
+.content { flex:1; overflow-y:auto; padding:40px 28px 64px; display:flex; flex-direction:column; align-items:center; }
+.content::-webkit-scrollbar { width:5px; }
+.content::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.1); border-radius:3px; }
+
+.page-head { width:100%; max-width:744px; margin-bottom:24px; }
+.page-head-title { font:700 26px/1.2 var(--font-sans); letter-spacing:-0.5px; color:var(--text-1); }
+.page-head-sub   { font:400 14px/1.4 var(--font-sans); color:var(--text-3); margin-top:4px; }
+
+.form-card { width:100%; max-width:744px; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-2xl); padding:30px; }
+
+/* ── Section label ──────────────────────────────────────── */
+.sec-label { font:600 11px/1 var(--font-sans); letter-spacing:1px; text-transform:uppercase; color:var(--text-3); margin-bottom:10px; }
+.field-block { margin-bottom:24px; }
+.field-block:last-child { margin-bottom:0; }
+
+/* ── Dropzone ───────────────────────────────────────────── */
+.dropzone { position:relative; border:1.5px dashed var(--border-strong); border-radius:var(--r-xl); background:var(--bg); padding:38px 24px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; cursor:pointer; transition:border-color 150ms, background 150ms; }
+.dropzone:hover { border-color:var(--info-500); background:rgba(14,165,233,0.03); }
+.dropzone.drag { border-color:var(--info-500); background:rgba(14,165,233,0.07); }
+.dz-ic { width:58px; height:58px; border-radius:50%; background:var(--surface); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--text-1); }
+.dz-title { font:600 15px/1.3 var(--font-sans); color:var(--text-1); }
+.dz-title b { color:var(--info-600); }
+.dz-sub { font:500 12px/1.4 var(--font-sans); color:var(--text-3); margin-top:4px; }
+
+/* ── Recording guide ──────────────────── */
+.rec-guide { display:flex; flex-direction:column; gap:16px; margin-top:14px; border:1px solid var(--border); border-radius:var(--r-xl); background:var(--surface); padding:16px 18px; }
+.rec-guide-main { min-width:0; }
+.rec-guide-title { font:600 12px/1 var(--font-sans); color:var(--text-1); margin-bottom:12px; display:flex; align-items:center; gap:7px; }
+.rec-guide-title svg { color:var(--info-600); }
+.rec-guide-row { display:flex; gap:10px; }
+.rec-item { flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:7px; padding:12px 8px; border-radius:var(--r-lg); background:var(--bg); }
+.rec-item-ic { width:34px; height:34px; border-radius:9px; background:var(--surface); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--info-600); }
+.rec-item-lbl { font:600 12px/1.2 var(--font-sans); color:var(--text-1); }
+.rec-item-sub { font:400 10.5px/1.3 var(--font-sans); color:var(--text-3); }
+.rec-qr { display:flex; flex-direction:column; align-items:center; gap:14px; border-top:1px solid var(--border); padding-top:22px; text-align:center; }
+.rec-qr-code { width:204px; height:204px; border-radius:12px; border:1px solid var(--border); padding:12px; background:#fff; flex-shrink:0; }
+.rec-qr-tx { max-width:340px; }
+.rec-qr-tx b { display:block; font:600 14px/1.3 var(--font-sans); color:var(--text-1); }
+.rec-qr-tx span { font:400 12.5px/1.45 var(--font-sans); color:var(--text-3); }
+@media (max-width:560px) { .rec-qr { flex-direction:column; text-align:center; } }
+.dz-browse { display:inline-flex; align-items:center; gap:7px; padding:9px 18px; border-radius:var(--r-md); background:var(--neutral-950); color:#fff; font:600 13px/1 var(--font-sans); border:none; cursor:pointer; transition:opacity 150ms; }
+.dz-browse:hover { opacity:0.86; }
+
+/* ── Selected file state ────────────────────────────────── */
+.file-card { display:none; align-items:center; gap:14px; border:1px solid var(--border); border-radius:var(--r-xl); background:var(--surface); padding:14px; }
+.file-card.show { display:flex; }
+.file-thumb { width:88px; height:58px; border-radius:var(--r-md); background:var(--neutral-900); flex-shrink:0; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,0.7); overflow:hidden; position:relative; }
+.file-thumb svg { z-index:1; }
+.file-thumb .play { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+.file-main { flex:1; min-width:0; }
+.file-name { font:600 14px/1.3 var(--font-sans); color:var(--text-1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.file-meta { font:400 12px/1.4 var(--font-sans); color:var(--text-3); margin-top:3px; display:flex; align-items:center; gap:7px; }
+.file-ok { display:inline-flex; align-items:center; gap:4px; color:var(--success-600); font-weight:600; }
+.file-remove { flex-shrink:0; width:30px; height:30px; border-radius:50%; border:1px solid var(--border); background:var(--surface); color:var(--text-3); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:color 120ms, border-color 120ms; }
+.file-remove:hover { color:var(--danger-500); border-color:var(--danger-500); }
+
+/* ── Horse chips ────────────────────────────────────────── */
+.chips { display:flex; gap:8px; flex-wrap:wrap; }
+.chip { display:flex; align-items:center; gap:8px; padding:6px 14px; border-radius:9999px; cursor:pointer; background:var(--surface); border:1px solid var(--border-strong); color:var(--text-1); font:600 13px/1 var(--font-sans); transition:background 120ms, border-color 120ms, color 120ms; }
+.chip:hover { border-color:var(--text-3); }
+.chip.active { background:var(--neutral-950); border-color:var(--neutral-950); color:#fff; }
+.chip.has-photo { padding-left:5px; }
+.chip img { width:26px; height:26px; border-radius:50%; object-fit:cover; }
+.chip.new { border-style:dashed; color:var(--text-3); }
+.chip.new:hover { color:var(--text-1); }
+.chip-input { display:none; align-items:center; gap:6px; background:var(--surface); border:1.5px solid var(--info-500); border-radius:9999px; padding:4px 6px 4px 14px; }
+.chip-input.show { display:flex; }
+.chip-input input { width:104px; border:none; outline:none; background:transparent; font:600 13px/1 var(--font-sans); color:var(--text-1); }
+.chip-input .add { height:26px; padding:0 12px; border-radius:9999px; border:none; background:var(--neutral-950); color:#fff; font:600 11px/1 var(--font-sans); cursor:pointer; }
+.chip-input .add:disabled { background:var(--bg); color:var(--text-dis); cursor:default; }
+.chip-input .x { background:none; border:none; color:var(--text-3); cursor:pointer; display:flex; padding:0 2px; }
+
+/* ── Session input ──────────────────────────────────────── */
+.sess-input { width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:var(--r-lg); background:var(--bg); font:500 14px/1.4 var(--font-sans); color:var(--text-1); outline:none; transition:border-color 150ms, box-shadow 150ms; }
+.sess-input:focus { border-color:var(--info-500); box-shadow:0 0 0 3px rgba(14,165,233,0.12); background:var(--surface); }
+
+/* ── Freemium notice ────────────────────────────────────── */
+.free-note { display:flex; align-items:center; gap:10px; margin-top:22px; padding:12px 15px; border-radius:var(--r-lg); background:var(--success-bg); border:1px solid rgba(34,197,94,0.2); font:500 13px/1.4 var(--font-sans); color:var(--success-600); }
+.free-note.last { background:rgba(245,158,11,0.1); border-color:rgba(245,158,11,0.25); color:#A8550D; }
+.free-note svg { flex-shrink:0; }
+
+/* ── Actions ────────────────────────────────────────────── */
+.actions { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-top:24px; }
+.btn-cancel { padding:12px 22px; border-radius:var(--r-lg); border:1px solid var(--border); background:var(--surface); font:500 14px/1 var(--font-sans); color:var(--text-2); cursor:pointer; transition:border-color 120ms; }
+.btn-cancel:hover { border-color:var(--border-strong); }
+.btn-start { display:flex; align-items:center; gap:8px; padding:12px 24px; border-radius:var(--r-lg); background:var(--info-500); color:#fff; font:600 14px/1 var(--font-sans); border:none; cursor:pointer; transition:opacity 150ms; }
+.btn-start:hover { opacity:0.9; }
+.btn-start:disabled { background:var(--bg); color:var(--text-dis); cursor:default; }
+
+/* ── Locked (exhausted) state ───────────────────────────── */
+.locked-card { width:100%; max-width:744px; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-2xl); padding:44px 32px; text-align:center; }
+.locked-ic { width:60px; height:60px; border-radius:18px; background:linear-gradient(135deg,var(--pro-500),var(--pro-400)); display:flex; align-items:center; justify-content:center; margin:0 auto 18px; color:#fff; }
+.locked-title { font:700 20px/1.25 var(--font-sans); color:var(--text-1); margin-bottom:8px; letter-spacing:-0.3px; }
+.locked-body { font:400 14px/1.6 var(--font-sans); color:var(--text-3); max-width:400px; margin:0 auto 22px; }
+.locked-cta { display:inline-flex; align-items:center; gap:8px; padding:13px 26px; border-radius:9999px; background:linear-gradient(135deg,var(--pro-500),var(--pro-400)); color:#fff; font:600 14px/1 var(--font-sans); text-decoration:none; cursor:pointer; box-shadow:0 8px 22px rgba(124,58,237,0.3); }
+.locked-cta:hover { opacity:0.92; }
+.locked-note { font:400 12px/1.4 var(--font-sans); color:var(--text-dis); margin-top:12px; }
+.locked-price { display:flex; align-items:baseline; justify-content:center; gap:3px; margin:-2px 0 18px; }
+.locked-price-amt { font:700 30px/1 var(--font-metric); color:var(--text-1); letter-spacing:-0.6px; }
+.locked-price-per { font:500 14px/1 var(--font-sans); color:var(--text-3); }
+.locked-feats { list-style:none; text-align:left; max-width:320px; margin:0 auto 22px; display:flex; flex-direction:column; gap:10px; }
+.locked-feats li { display:flex; align-items:center; gap:10px; font:500 13.5px/1.35 var(--font-sans); color:var(--text-2); }
+.locked-feats li svg { flex-shrink:0; color:var(--pro-500); }
+
+@media (max-width:768px) { .sidebar { display:none; } .content { padding:24px 16px 48px; } }
+
+.new-dropdown { position:absolute; left:16px; right:16px; top:calc(100% + 6px); z-index:100; background:var(--neutral-800); border:1px solid rgba(255,255,255,0.1); border-radius:var(--r-lg); padding:6px; box-shadow:0 8px 24px rgba(0,0,0,0.4); display:none; }
+.new-dropdown.open { display:block; animation:fadeIn 150ms; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
+.new-dropdown-item { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:var(--r-md); color:rgba(255,255,255,0.8); font:500 13px/1 var(--font-sans); cursor:pointer; text-decoration:none; transition:background 120ms; }
+.new-dropdown-item:hover { background:rgba(255,255,255,0.08); color:#fff; }
+.new-dropdown-item svg { flex-shrink:0; opacity:0.7; }
+.new-dropdown-sep { height:1px; background:rgba(255,255,255,0.06); margin:4px 0; }
+* { scrollbar-width:thin; scrollbar-color:rgba(0,0,0,0.1) transparent; }
+/* ── Analysis popup card ────────────────────────────────── */
+.an-overlay { position:fixed; inset:0; z-index:400; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(10,10,10,0.55); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+.an-overlay.open { display:flex; }
+.an-card { width:100%; max-width:396px; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-2xl); box-shadow:0 30px 80px rgba(0,0,0,0.3); padding:22px; transform:translateY(8px) scale(0.98); opacity:0; transition:transform 260ms cubic-bezier(.16,1,.3,1), opacity 260ms; }
+.an-overlay.open .an-card { transform:none; opacity:1; }
+.an-head { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+.an-thumb { width:46px; height:46px; border-radius:10px; object-fit:cover; flex-shrink:0; background:var(--neutral-900); }
+.an-head-main { flex:1; min-width:0; }
+.an-eyebrow { display:flex; align-items:center; gap:6px; font:600 10px/1 var(--font-sans); letter-spacing:1px; text-transform:uppercase; color:var(--info-600); margin-bottom:5px; }
+.an-eyebrow .dot { width:6px; height:6px; border-radius:50%; background:var(--info-500); animation:anpulse 1.2s infinite; }
+.an-title { font:600 14px/1.3 var(--font-sans); color:var(--text-1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.an-sub { font:400 12px/1.3 var(--font-sans); color:var(--text-3); margin-top:2px; }
+.an-close { width:28px; height:28px; border-radius:50%; border:1px solid var(--border); background:var(--surface); color:var(--text-3); cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:color 120ms,border-color 120ms; }
+.an-close:hover { color:var(--text-1); border-color:var(--border-strong); }
+.an-pctrow { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:9px; }
+.an-pct { font:700 30px/1 var(--font-metric); letter-spacing:-1px; color:var(--text-1); font-variant-numeric:tabular-nums; }
+.an-step { font:500 12px/1.3 var(--font-sans); color:var(--text-2); text-align:right; }
+.an-track { height:6px; border-radius:3px; background:var(--bg); overflow:hidden; margin-bottom:11px; }
+.an-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,var(--info-600),var(--info-400-dk)); width:0%; transition:width 180ms linear; }
+.an-eta { display:flex; align-items:center; gap:6px; font:400 12px/1 var(--font-sans); color:var(--text-3); margin-bottom:16px; }
+.an-dots { display:flex; gap:6px; margin-bottom:18px; }
+.an-dots i { flex:1; height:4px; border-radius:2px; background:var(--bg); transition:background 200ms; }
+.an-dots i.done { background:var(--info-500); }
+.an-dots i.active { background:var(--info-400-dk); }
+.an-actions { display:flex; gap:9px; }
+.an-bg { flex:1; padding:11px; border-radius:var(--r-lg); border:1px solid var(--border-strong); background:var(--surface); color:var(--text-2); font:600 13px/1 var(--font-sans); cursor:pointer; transition:border-color 120ms,color 120ms; }
+.an-bg:hover { border-color:var(--text-3); color:var(--text-1); }
+.an-view { flex:1; display:none; align-items:center; justify-content:center; gap:7px; padding:11px; border-radius:var(--r-lg); background:var(--info-500); color:#fff; font:600 13px/1 var(--font-sans); text-decoration:none; cursor:pointer; transition:opacity 120ms; }
+.an-view:hover { opacity:0.9; }
+@keyframes anpulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+</style>
+<style id="su-trust-css">.sidebar-user{display:block!important;padding:10px!important;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);}.sidebar-user:hover{background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.14);}.su-top{display:flex;align-items:center;gap:10px;}.su-plan{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,0.08);}.su-plan-badge{display:inline-flex;align-items:center;gap:5px;font:700 9.5px/1 var(--font-sans,sans-serif);letter-spacing:0.5px;text-transform:uppercase;color:#5DC2F1;background:rgba(93,194,241,0.12);border-radius:6px;padding:4px 8px;}.su-trust{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:500 10.5px/1 var(--font-sans,sans-serif);color:rgba(255,255,255,0.42);}.su-trust svg{color:#4ADE80;flex-shrink:0;}</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo" style="cursor:pointer" onclick="window.location='Dashboard.html'" title="Go to My Workspace">
+      <img src="../assets/brand/logo-white.svg" alt="Alendis"/>
+    </div>
+    <div style="position:relative;">
+    <button class="sidebar-new-btn" id="new-btn" onclick="toggleNewMenu()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      New
+      <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-left:auto;opacity:0.5"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="new-dropdown" id="new-dropdown">
+      <a class="new-dropdown-item" href="AddHorse.html">
+        <img src="../assets/brand/horse-head.svg" style="width:15px;height:15px;object-fit:contain;filter:brightness(0) invert(1);" alt=""/>
+        Add Horse
+      </a>
+      <a class="new-dropdown-item" href="Upload.html">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Upload Video
+      </a>
+      <div class="new-dropdown-sep"></div>
+      <a class="new-dropdown-item" href="Videos.html">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        New Folder
+      </a>
+    </div>
+    </div>
+    <div class="sidebar-section-label">My Workspace</div>
+    <a class="nav-item" href="Dashboard.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      My Workspace
+    </a>
+    <a class="nav-item active" href="Videos.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg>
+      Videos
+    </a>
+    <a class="nav-item" href="Horses.html">
+      <img src="../assets/brand/horse-head.svg" style="width:16px;height:16px;object-fit:contain;opacity:0.8;" alt=""/>
+      My Horses
+    </a>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Live / VOD</div>
+    <a class="nav-item" href="Live.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12h2M20 12h2M12 2v2M12 20v2M5.6 5.6l1.4 1.4M16.9 16.9l1.4 1.4M5.6 18.4l1.4-1.4M16.9 7.1l1.4-1.4"/></svg>
+      Live
+    </a>
+    <a class="nav-item" href="VOD.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5V8.5z" fill="currentColor" stroke="none"/></svg>
+      VOD
+    </a>
+    <div class="sidebar-bottom">
+      <div class="usage-widget">
+        <div class="usage-top">
+          <span class="usage-label">
+            <svg width="12" height="12" fill="none" stroke="#5DC2F1" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Freemium
+          </span>
+          <span class="usage-count" id="usage-count">1 / 2 analyses</span>
+        </div>
+        <div class="usage-bar"><div class="usage-bar-fill" id="usage-fill" style="width:50%"></div></div>
+        <a class="usage-gopro" href="Subscription.html">
+          <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 13.5 18.5 21 12 16.5 5.5 21 7.5 13.5 2 9 9 9"/></svg>
+          Go Pro
+        </a>
+      </div>
+      <div class="sidebar-user" onclick="window.location='EditProfile.html'">
+        <div class="su-top">
+          <div class="sb-avatar">SO</div>
+          <div style="flex:1;min-width:0">
+            <div class="sb-name">Sigurdur Ólafsson</div>
+            <div class="sb-role">Trainer</div>
+          </div>
+          <svg width="14" height="14" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="su-plan"><span class="su-plan-badge"><svg width="9" height="9" fill="currentColor" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Freemium plan</span><span class="su-trust"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>Secure</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <a class="topbar-back" href="Dashboard.html">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        Back to Workspace
+      </a>
+      <div class="topbar-spacer"></div>
+      <button class="ai-btn" aria-label="Ask Alendis AI" onclick="location.href='Dashboard.html?chat=1'">
+        <img src="../assets/brand/icon-white.svg" style="width:18px;height:18px;object-fit:contain;filter:brightness(0) invert(1);" alt="Alendis AI"/>
+        ASK · Alendis AI
+      </button>
+      <div class="user-avatar" onclick="window.location='EditProfile.html'">S</div>
+    </header>
+
+    <div class="content">
+      <div class="page-head">
+        <div class="page-head-title">Analyze a Video</div>
+        <div class="page-head-sub">Upload a training clip and Alendis AI will measure your horse's movement, stride by stride.</div>
+      </div>
+
+      <!-- FORM (when analyses remain) -->
+      <div class="form-card" id="form-card">
+
+        <!-- Dropzone / file -->
+        <div class="field-block">
+          <div class="sec-label">Video</div>
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()">
+            <div class="dz-ic">
+              <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg>
+            </div>
+            <div>
+              <div class="dz-title">Drag &amp; drop your video or <b>browse</b></div>
+              <div class="dz-sub">MP4, MOV · up to 5 minutes · side angle preferred</div>
+            </div>
+            <button class="dz-browse" type="button" onclick="event.stopPropagation();document.getElementById('file-input').click()">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Browse files
+            </button>
+          </div>
+
+          <!-- Recording guide -->
+          <div class="rec-guide">
+            <div class="rec-guide-main">
+              <div class="rec-guide-title">
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                What makes a good clip
+              </div>
+              <div class="rec-guide-row">
+                <div class="rec-item">
+                  <span class="rec-item-ic"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                  <span class="rec-item-lbl">30–60 seconds</span>
+                  <span class="rec-item-sub">Long enough to catch a rhythm</span>
+                </div>
+                <div class="rec-item">
+                  <span class="rec-item-ic"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M2 7h4l2-2h8l2 2h4v12H2z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+                  <span class="rec-item-lbl">Side angle</span>
+                  <span class="rec-item-sub">Film the horse side-on, full body</span>
+                </div>
+                <div class="rec-item">
+                  <span class="rec-item-ic"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M4 18l4-9 3 5 3-7 3 8"/><path d="M2 20h20"/></svg></span>
+                  <span class="rec-item-lbl">Walk, trot or canter</span>
+                  <span class="rec-item-sub">One steady gait works best</span>
+                </div>
+              </div>
+            </div>
+            <div class="rec-qr">
+              <img class="rec-qr-code" src="../assets/qr-record.png" alt="Scan to record from your phone"/>
+              <div class="rec-qr-tx">
+                <b>Record from your phone</b>
+                <span>Scan to open the camera on mobile and film hands-free.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="file-card" id="file-card">
+            <div class="file-thumb">
+              <span class="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="rgba(255,255,255,0.85)"><polygon points="8 5 19 12 8 19"/></svg></span>
+            </div>
+            <div class="file-main">
+              <div class="file-name" id="file-name">clip.mp4</div>
+              <div class="file-meta">
+                <span id="file-size">18.4 MB</span>
+                <span class="file-ok"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Ready</span>
+              </div>
+            </div>
+            <button class="file-remove" onclick="clearFile()" title="Remove">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Horse chips -->
+        <div class="field-block">
+          <div class="sec-label">Attach to profile</div>
+          <div class="chips" id="chips"></div>
+          <div class="chip-input" id="chip-input">
+            <input id="new-horse-name" placeholder="Nickname…" onkeydown="onNewHorseKey(event)"/>
+            <button class="add" id="new-horse-add" disabled onclick="confirmNewHorse()">Add</button>
+            <button class="x" onclick="cancelNewHorse()"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+          </div>
+        </div>
+
+        <!-- Gait (hidden per team decision) -->
+        <div class="field-block" style="display:none">
+          <div class="sec-label">Gait to analyze</div>
+        </div>
+
+        <!-- Session title -->
+        <div class="field-block">
+          <div class="sec-label">Session</div>
+          <input class="sess-input" id="session" type="text" value="Morning Session — Arena 02"/>
+        </div>
+
+        <!-- Freemium notice -->
+        <div class="free-note last" id="free-note">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span id="free-note-tx">This is your last free analysis · 1 of 2 used</span>
+        </div>
+
+        <div class="actions">
+          <button class="btn-cancel" onclick="window.location='Dashboard.html'">Cancel</button>
+          <button class="btn-start" id="btn-start" disabled onclick="startAnalysis()">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 13.5 18.5 21 12 16.5 5.5 21 7.5 13.5 2 9 9 9"/></svg>
+            Start AI Analysis
+          </button>
+        </div>
+      </div>
+
+      <!-- LOCKED (when analyses exhausted) -->
+      <div class="locked-card" id="locked-card" style="display:none">
+        <div class="locked-ic">
+          <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div class="locked-title">Unlock Health &amp; Performance</div>
+        <div class="locked-price"><span class="locked-price-amt">€26.90</span><span class="locked-price-per">/month</span></div>
+        <div class="locked-body">You've used both free analyses. Go Pro for unlimited uploads and the full biomechanical picture behind every session.</div>
+        <ul class="locked-feats">
+          <li><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/></svg>Center of mass tracking</li>
+          <li><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Hoof contact timing</li>
+          <li><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 17l6-6 4 4 6-8"/></svg>Joint angles (front + back)</li>
+          <li><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Session-over-session trends</li>
+          <li><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Full stride breakdown</li>
+        </ul>
+        <a class="locked-cta" href="Subscription.html">
+          See more with Pro
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <div class="locked-note">Cancel anytime</div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+/* ── New menu ───────────────────────────────────────────── */
+function toggleNewMenu() { document.getElementById('new-dropdown').classList.toggle('open'); }
+document.addEventListener('click', e => {
+  if (!e.target.closest('#new-btn') && !e.target.closest('#new-dropdown')) {
+    document.getElementById('new-dropdown').classList.remove('open');
+  }
+});
+
+/* ── Freemium counter (enforce 2) ───────────────────────── */
+const FREE_LIMIT = 2;
+function getUsed() { return parseInt(localStorage.getItem('alendis_analyses_used') || '1', 10); }
+function setUsed(n) { localStorage.setItem('alendis_analyses_used', String(n)); }
+
+function applyUsage() {
+  const used = Math.min(getUsed(), FREE_LIMIT);
+  const remaining = FREE_LIMIT - used;
+  document.getElementById('usage-count').textContent = used + ' / ' + FREE_LIMIT + ' analyses';
+  document.getElementById('usage-fill').style.width = (used / FREE_LIMIT * 100) + '%';
+
+  if (remaining <= 0) {
+    document.getElementById('form-card').style.display = 'none';
+    document.getElementById('locked-card').style.display = 'block';
+    return;
+  }
+  // Last-one warning vs normal
+  const note = document.getElementById('free-note');
+  const tx = document.getElementById('free-note-tx');
+  if (remaining === 1) {
+    note.classList.add('last');
+    tx.textContent = 'This is your last free analysis · ' + used + ' of ' + FREE_LIMIT + ' used';
+  } else {
+    note.classList.remove('last');
+    tx.textContent = remaining + ' of ' + FREE_LIMIT + ' free analyses remaining';
+  }
+}
+
+/* ── File handling ──────────────────────────────────────── */
+let hasFile = false;
+function fmtSize(bytes) {
+  if (bytes >= 1e9) return (bytes/1e9).toFixed(1) + ' GB';
+  if (bytes >= 1e6) return (bytes/1e6).toFixed(1) + ' MB';
+  if (bytes >= 1e3) return (bytes/1e3).toFixed(0) + ' KB';
+  return bytes + ' B';
+}
+function onFile(e) {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  showFile(f.name, f.size);
+}
+function showFile(name, size) {
+  hasFile = true;
+  document.getElementById('file-name').textContent = name;
+  document.getElementById('file-size').textContent = fmtSize(size);
+  document.getElementById('dropzone').style.display = 'none';
+  document.getElementById('file-card').classList.add('show');
+  refreshStart();
+}
+function clearFile() {
+  hasFile = false;
+  document.getElementById('file-input').value = '';
+  document.getElementById('dropzone').style.display = 'flex';
+  document.getElementById('file-card').classList.remove('show');
+  refreshStart();
+}
+/* Drag & drop */
+const dz = document.getElementById('dropzone');
+['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+dz.addEventListener('drop', e => {
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) showFile(f.name, f.size);
+});
+
+/* ── Horse chips ────────────────────────────────────────── */
+const HORSES = [
+  { id:'thor',   name:'Thor',   photo:'../assets/photos/horse-white-riding.jpg' },
+  { id:'bella',  name:'Bella',  photo:'../assets/photos/horse-dressage-formal.jpg' },
+  { id:'rokkur', name:'Rökkur', photo:'../assets/photos/horse-dark-trot.jpg' },
+  { id:'luna',   name:'Luna',   photo:'../assets/photos/horse-jumping-bay.jpg' },
+  { id:'dagur',  name:'Dagur',  photo:'../assets/photos/horse-training-lead.jpg' },
+];
+let selectedHorse = 'thor';
+let extraHorses = [];
+
+function renderChips() {
+  const wrap = document.getElementById('chips');
+  wrap.innerHTML = '';
+  // New Horse chip
+  const newBtn = document.createElement('button');
+  newBtn.className = 'chip new';
+  newBtn.innerHTML = '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> New Horse';
+  newBtn.onclick = openNewHorse;
+  wrap.appendChild(newBtn);
+
+  [...HORSES, ...extraHorses].forEach(h => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (h.photo ? ' has-photo' : '') + (selectedHorse === h.id ? ' active' : '');
+    b.innerHTML = (h.photo ? '<img src="'+h.photo+'" alt=""/>' : '') + h.name;
+    b.onclick = () => { selectedHorse = h.id; cancelNewHorse(); renderChips(); };
+    wrap.appendChild(b);
+  });
+}
+function openNewHorse() {
+  document.getElementById('chip-input').classList.add('show');
+  const inp = document.getElementById('new-horse-name');
+  inp.value = ''; document.getElementById('new-horse-add').disabled = true;
+  inp.focus();
+}
+function cancelNewHorse() {
+  document.getElementById('chip-input').classList.remove('show');
+}
+function onNewHorseKey(e) {
+  document.getElementById('new-horse-add').disabled = !e.target.value.trim();
+  if (e.key === 'Enter') confirmNewHorse();
+  if (e.key === 'Escape') cancelNewHorse();
+}
+function confirmNewHorse() {
+  const v = document.getElementById('new-horse-name').value.trim();
+  if (!v) return;
+  const id = 'new-' + Date.now();
+  extraHorses.push({ id, name: v, photo: null });
+  selectedHorse = id;
+  cancelNewHorse();
+  renderChips();
+}
+
+/* ── Start ──────────────────────────────────────────────── */
+function refreshStart() { document.getElementById('btn-start').disabled = !hasFile; }
+function startAnalysis() {
+  if (!hasFile) return;
+  setUsed(Math.min(getUsed() + 1, FREE_LIMIT));
+  const sessionTitle = document.getElementById('session').value || 'New Session';
+  const horseObj = [...HORSES, ...extraHorses].find(h => h.id === selectedHorse);
+  const horseName = horseObj ? horseObj.name : 'New horse';
+  try {
+    const LS_KEY = 'alendis.cal.events';
+    const events = JSON.parse(localStorage.getItem(LS_KEY)) || [];
+    const t = new Date();
+    const iso = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+    events.push({ id: Math.random().toString(36).slice(2), date: iso, note: sessionTitle, horse: horseName, type: 'video' });
+    localStorage.setItem(LS_KEY, JSON.stringify(events));
+  } catch(e) {}
+  openAnalyzePopup(sessionTitle, horseName);
+}
+
+/* ── Analysis popup engine ──────────────────────────────── */
+const AN_STAGES = ['Decoding frames','Detecting keypoints','Tracking skeleton','Computing gait metrics','Generating insights'];
+let anTimer = null, anProgress = 0, anSession = '';
+function openAnalyzePopup(sessionTitle, horseName) {
+  anSession = sessionTitle;
+  document.getElementById('an-title').textContent = sessionTitle;
+  document.getElementById('an-sub').textContent = horseName + ' · 2:34';
+  const dots = document.getElementById('an-dots');
+  dots.innerHTML = AN_STAGES.map(() => '<i></i>').join('');
+  anProgress = 0;
+  document.getElementById('an-eyebrow-tx').textContent = 'AI is analyzing';
+  document.getElementById('an-view').style.display = 'none';
+  document.getElementById('an-bg').style.display = '';
+  document.getElementById('an-close').style.display = '';
+  anPaint();
+  document.getElementById('an-overlay').classList.add('open');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  clearInterval(anTimer);
+  anTimer = setInterval(() => {
+    anProgress = Math.min(100, anProgress + (reduce ? 25 : 2.5));
+    anPaint();
+    if (anProgress >= 100) { clearInterval(anTimer); anComplete(); }
+  }, reduce ? 250 : 180);
+}
+function anPaint() {
+  const pct = Math.round(anProgress);
+  const stage = Math.min(Math.floor(anProgress/100*AN_STAGES.length), AN_STAGES.length-1);
+  document.getElementById('an-pct').textContent = pct + '%';
+  document.getElementById('an-fill').style.width = anProgress + '%';
+  document.getElementById('an-step').textContent = AN_STAGES[stage] + ' · ' + (stage+1) + ' of ' + AN_STAGES.length;
+  const secs = Math.max(1, Math.round(40*(1-anProgress/100)));
+  document.getElementById('an-eta').textContent = anProgress >= 100 ? 'Analysis complete' : '~' + secs + 's remaining';
+  const dots = document.getElementById('an-dots').children;
+  for (let i = 0; i < dots.length; i++) {
+    dots[i].className = i < stage ? 'done' : (i === stage && anProgress < 100 ? 'active' : (anProgress >= 100 ? 'done' : ''));
+  }
+}
+function anComplete() {
+  document.getElementById('an-eyebrow-tx').textContent = 'Analysis complete';
+  document.getElementById('an-bg').style.display = 'none';
+  document.getElementById('an-close').style.display = 'none';
+  document.getElementById('an-view').style.display = 'flex';
+  setTimeout(() => { window.location = 'VideoAnalysis.html'; }, 1400);
+}
+function analyzeBackground() {
+  clearInterval(anTimer);
+  document.getElementById('an-overlay').classList.remove('open');
+  try {
+    if (window.alendisToast) alendisToast.queue({
+      type: 'info',
+      title: 'Analysis running in the background',
+      msg: "We'll email you at sigurdur@alendis.is the moment “" + anSession + "” is ready.",
+      action: 'Track in Videos →', href: 'Videos.html', duration: 8000
+    });
+    localStorage.setItem('alendis.pendingAnalysis', JSON.stringify({ name: anSession, readyAt: Date.now() + 9000 }));
+  } catch(e) {}
+  window.location = 'Dashboard.html';
+}
+
+/* init */
+applyUsage();
+renderChips();
+</script>
+<script src="freemium-bar.js"></script>
+<!-- Analysis popup card -->
+<div class="an-overlay" id="an-overlay">
+  <div class="an-card">
+    <div class="an-head">
+      <img class="an-thumb" id="an-thumb" src="../assets/photos/horse-2-gallop.jpg" alt=""/>
+      <div class="an-head-main">
+        <div class="an-eyebrow"><span class="dot"></span><span id="an-eyebrow-tx">AI is analyzing</span></div>
+        <div class="an-title" id="an-title">Session</div>
+        <div class="an-sub" id="an-sub">Horse</div>
+      </div>
+      <button class="an-close" id="an-close" onclick="analyzeBackground()" title="Continue in background">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="an-pctrow">
+      <span class="an-pct" id="an-pct">0%</span>
+      <span class="an-step" id="an-step">Decoding frames · 1 of 5</span>
+    </div>
+    <div class="an-track"><div class="an-fill" id="an-fill"></div></div>
+    <div class="an-eta">
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span id="an-eta">~40s remaining</span>
+    </div>
+    <div class="an-dots" id="an-dots"></div>
+    <div class="an-actions">
+      <button class="an-bg" id="an-bg" onclick="analyzeBackground()">Continue in background</button>
+      <a class="an-view" id="an-view" href="VideoAnalysis.html">View results
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
+<script src="toast.js"></script>
+</body>
+</html>

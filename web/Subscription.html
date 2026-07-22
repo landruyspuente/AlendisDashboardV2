@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Alendis · Plans &amp; Pricing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"/>
+<style>
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+:root {
+  --bg:#F4F5F7; --surface:#FFFFFF; --border:rgba(0,0,0,0.07); --border-strong:rgba(0,0,0,0.13);
+  --text-1:#111827; --text-2:#4B5563; --text-3:#6B7280; --text-dis:#9CA3AF;
+  --info-500:#0EA5E9; --info-600:#0C8ECB; --info-400-dk:#5DC2F1;
+  --neutral-950:#0A0A0A; --neutral-900:#111111; --neutral-800:#1F1F1F;
+  --success-500:#22C55E; --success-700:#1B9047;
+  --danger-500:#EF4444;
+  --ai-500:#8B5CF6; --ai-600:#7C3AED;
+  --r-sm:4px; --r-md:8px; --r-lg:12px; --r-xl:16px; --r-2xl:20px;
+  --sidebar-w:240px; --topbar-h:56px;
+  --font-sans:"Inter",-apple-system,sans-serif;
+  --font-metric:"Space Grotesk","Inter",sans-serif;
+}
+html,body { height:100%; background:var(--bg); font-family:var(--font-sans); color:var(--text-1); -webkit-font-smoothing:antialiased; }
+
+/* ── Shell ──────────────────────────────────────────────── */
+.shell { display:flex; height:100vh; overflow:hidden; }
+
+/* ── Sidebar ────────────────────────────────────────────── */
+.sidebar { width:var(--sidebar-w); flex-shrink:0; background:var(--neutral-950); display:flex; flex-direction:column; height:100vh; overflow-y:auto; position:relative; z-index:20; }
+.sidebar::-webkit-scrollbar { width:0; }
+.sidebar-logo { padding:20px 20px 16px; display:flex; align-items:center; border-bottom:1px solid rgba(255,255,255,0.06); flex-shrink:0; }
+.sidebar-logo img { height:35px; width:auto; }
+.sidebar-new-btn { margin:16px 16px 8px; display:flex; align-items:center; justify-content:center; gap:6px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:var(--r-md); padding:9px 16px; color:#fff; font:600 13px/1 var(--font-sans); cursor:pointer; }
+.sidebar-section-label { padding:16px 16px 6px; font:600 10px/1 var(--font-sans); letter-spacing:1.2px; text-transform:uppercase; color:rgba(255,255,255,0.3); }
+.nav-item { display:flex; align-items:center; gap:10px; padding:8px 16px; border-radius:var(--r-md); margin:1px 8px; font:500 13px/1.3 var(--font-sans); color:rgba(255,255,255,0.55); cursor:pointer; text-decoration:none; transition:background 120ms,color 120ms; position:relative; }
+.nav-item:hover { background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.85); }
+.nav-item svg { flex-shrink:0; opacity:0.8; }
+.sidebar-divider { height:1px; background:rgba(255,255,255,0.06); margin:8px 16px; }
+.sidebar-bottom { margin-top:auto; padding:12px; border-top:1px solid rgba(255,255,255,0.06); }
+.sidebar-user { display:flex; align-items:center; gap:10px; padding:8px; border-radius:var(--r-md); cursor:pointer; transition:background 120ms; }
+.sidebar-user:hover { background:rgba(255,255,255,0.06); }
+.sb-avatar { width:32px; height:32px; border-radius:50%; object-fit:cover; flex-shrink:0; }
+.sb-name { font:600 12px/1.3 var(--font-sans); color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sb-role { font:400 11px/1.2 var(--font-sans); color:rgba(255,255,255,0.4); }
+
+/* ── Main ───────────────────────────────────────────────── */
+.main { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+
+/* ── Topbar ─────────────────────────────────────────────── */
+.topbar { height:var(--topbar-h); flex-shrink:0; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; padding:0 28px; z-index:10; }
+.topbar-back { display:flex; align-items:center; gap:6px; font:500 13px/1 var(--font-sans); color:var(--text-3); text-decoration:none; cursor:pointer; transition:color 120ms; }
+.topbar-back:hover { color:var(--text-1); }
+.topbar-spacer { flex:1; }
+.ai-btn { display:flex; align-items:center; gap:8px; background:linear-gradient(135deg,#6366f1,#8B5CF6); border-radius:var(--r-lg); padding:8px 14px; color:#fff; font:600 12px/1 var(--font-sans); cursor:pointer; border:none; transition:opacity 150ms; }
+.ai-btn:hover { opacity:0.9; }
+.user-avatar { width:32px; height:32px; border-radius:50%; object-fit:cover; cursor:pointer; flex-shrink:0; }
+
+/* ── Scroll content ─────────────────────────────────────── */
+.content { flex:1; overflow-y:auto; padding:40px 28px 72px; display:flex; flex-direction:column; align-items:center; }
+.content::-webkit-scrollbar { width:5px; }
+.content::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.1); border-radius:3px; }
+
+/* ── Page header ────────────────────────────────────────── */
+.page-head { width:100%; max-width:920px; margin-bottom:14px; text-align:center; flex-shrink:0; }
+.page-eyebrow { font:600 11px/1 var(--font-sans); letter-spacing:1.4px; text-transform:uppercase; color:var(--info-600); margin-bottom:10px; }
+.page-head-title { font:700 30px/1.15 var(--font-sans); letter-spacing:-0.6px; color:var(--text-1); }
+.page-head-sub   { font:400 15px/1.5 var(--font-sans); color:var(--text-3); margin-top:8px; max-width:560px; margin-left:auto; margin-right:auto; }
+
+/* ── Plans stack ────────────────────────────────────────── */
+.plans { width:100%; max-width:920px; display:flex; flex-direction:column; gap:16px; margin-top:24px; flex-shrink:0; }
+
+/* ── Trial banner ──────────────────────────────────── */
+.trial-banner { position:relative; overflow:hidden; width:100%; max-width:920px; margin-top:24px; flex-shrink:0; border-radius:var(--r-2xl); padding:26px 30px; background:rgba(14,165,233,0.07); border:1px solid rgba(14,165,233,0.2); border-left:3px solid var(--info-500); color:var(--text-1); display:flex; align-items:center; gap:28px; }
+.trial-banner::after { content:''; }
+.trial-main { flex:1; min-width:0; position:relative; z-index:1; }
+.trial-eyebrow { display:inline-flex; align-items:center; gap:7px; font:700 10px/1 var(--font-sans); letter-spacing:1.2px; text-transform:uppercase; color:var(--info-600); margin-bottom:11px; }
+.trial-title { font:700 23px/1.2 var(--font-sans); letter-spacing:-0.5px; margin-bottom:8px; color:var(--text-1); }
+.trial-title b { color:var(--info-600); }
+.trial-sub { font:400 14px/1.55 var(--font-sans); color:var(--text-3); max-width:520px; }
+.trial-side { position:relative; z-index:1; display:flex; flex-direction:column; align-items:stretch; gap:9px; flex-shrink:0; text-align:center; }
+.trial-cta { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:14px 26px; border-radius:9999px; background:var(--info-500); color:#fff; font:700 14px/1 var(--font-sans); text-decoration:none; cursor:pointer; white-space:nowrap; transition:transform 120ms, box-shadow 120ms; box-shadow:0 8px 22px rgba(14,165,233,0.28); }
+.trial-cta:hover { transform:translateY(-1px); box-shadow:0 12px 28px rgba(14,165,233,0.34); }
+.trial-fine { font:400 11.5px/1.4 var(--font-sans); color:var(--text-dis); }
+
+/* ── Trial nudge inside Freemium card ──────────────── */
+.trial-nudge { display:flex; align-items:center; gap:13px; margin-top:18px; padding:14px 16px; border-radius:14px; border:1px dashed rgba(124,58,237,0.4); background:linear-gradient(135deg, rgba(139,92,246,0.07), rgba(99,102,241,0.07)); }
+.trial-nudge-ic { width:36px; height:36px; border-radius:11px; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#fff; background:linear-gradient(135deg,#7C3AED,#8B5CF6); }
+.trial-nudge-tx { flex:1; min-width:0; }
+.trial-nudge-tx b { font:700 13px/1.3 var(--font-sans); color:var(--text-1); display:block; }
+.trial-nudge-tx span { font:400 11.5px/1.45 var(--font-sans); color:var(--text-3); }
+.trial-nudge-link { flex-shrink:0; display:inline-flex; align-items:center; gap:5px; font:600 12.5px/1 var(--font-sans); color:var(--ai-600); text-decoration:none; white-space:nowrap; }
+.trial-nudge-link:hover { text-decoration:underline; }
+.trial-used { display:inline-flex; align-items:center; gap:6px; margin-top:8px; font:500 11.5px/1.4 var(--font-sans); color:var(--text-dis); }
+
+.plan-row {
+  position:relative; background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r-2xl); padding:26px 28px;
+  display:grid; grid-template-columns:300px 1fr; gap:28px; align-items:start;
+  transition:border-color 150ms, box-shadow 150ms, transform 150ms;
+}
+.plan-row:hover { border-color:var(--border-strong); }
+.plan-row.featured {
+  border:1.5px solid var(--ai-500);
+  box-shadow:0 12px 40px rgba(139,92,246,0.14);
+  background:linear-gradient(180deg, rgba(139,92,246,0.04), rgba(255,255,255,0) 120px);
+}
+
+/* ── Plan ribbon / badges ───────────────────────────────── */
+.plan-ribbon {
+  position:absolute; top:-11px; left:28px;
+  display:inline-flex; align-items:center; gap:6px;
+  padding:5px 12px; border-radius:9999px;
+  background:linear-gradient(135deg,#7C3AED,#8B5CF6); color:#fff;
+  font:700 10px/1 var(--font-sans); letter-spacing:0.6px; text-transform:uppercase;
+  box-shadow:0 4px 12px rgba(124,58,237,0.35);
+}
+
+/* ── Left column ────────────────────────────────────────── */
+.plan-left { }
+.plan-name-row { display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+.plan-name { font:700 19px/1.2 var(--font-sans); letter-spacing:-0.3px; color:var(--text-1); }
+.plan-current { font:600 10px/1 var(--font-sans); letter-spacing:0.5px; text-transform:uppercase; color:var(--text-3); border:1px solid var(--border-strong); border-radius:9999px; padding:4px 9px; }
+.plan-pitch { font:400 13px/1.5 var(--font-sans); color:var(--text-3); margin-bottom:18px; min-height:38px; }
+.plan-price { display:flex; align-items:baseline; gap:6px; }
+.plan-amount { font:700 38px/1 var(--font-metric); letter-spacing:-1.5px; color:var(--text-1); font-variant-numeric:tabular-nums; }
+.plan-per { font:500 13px/1 var(--font-sans); color:var(--text-3); }
+.plan-sub { font:400 12px/1.4 var(--font-sans); color:var(--text-dis); margin-top:8px; }
+.plan-strike { display:flex; align-items:center; gap:8px; margin-top:8px; }
+.plan-old { font:500 13px/1 var(--font-metric); color:var(--text-dis); text-decoration:line-through; }
+.plan-save { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:9999px; background:rgba(34,197,94,0.1); color:var(--success-700); font:600 11px/1 var(--font-sans); }
+
+.plan-cta { width:100%; margin-top:20px; padding:13px 18px; border-radius:var(--r-lg); font:600 14px/1 var(--font-sans); cursor:pointer; border:none; display:flex; align-items:center; justify-content:center; gap:8px; transition:opacity 150ms, border-color 150ms, background 150ms; }
+.plan-cta.dark { background:var(--neutral-950); color:#fff; }
+.plan-cta.dark:hover { opacity:0.86; }
+.plan-cta.ai { background:linear-gradient(135deg,#7C3AED,#8B5CF6); color:#fff; box-shadow:0 6px 18px rgba(124,58,237,0.3); }
+.plan-cta.ai:hover { opacity:0.92; }
+.plan-cta.ghost { background:var(--surface); border:1px solid var(--border-strong); color:var(--text-2); }
+.plan-cta.ghost:hover { border-color:var(--text-3); color:var(--text-1); }
+.plan-cta.ghost[disabled] { cursor:default; color:var(--text-dis); border-color:var(--border); }
+.plan-note { font:400 11px/1.4 var(--font-sans); color:var(--text-dis); text-align:center; margin-top:9px; }
+
+/* ── Right column (features) ────────────────────────────── */
+.plan-feats { border-left:1px solid var(--border); padding-left:28px; }
+.feats-label { font:600 10px/1 var(--font-sans); letter-spacing:1px; text-transform:uppercase; color:var(--text-dis); margin-bottom:14px; }
+.feats-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 22px; }
+.feat { display:flex; align-items:flex-start; gap:9px; }
+.feat-ic { width:18px; height:18px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+.feat-ic.on { background:rgba(34,197,94,0.12); color:var(--success-700); }
+.feat-ic.off { background:var(--bg); color:var(--text-dis); }
+.feat-tx { font:500 13px/1.4 var(--font-sans); color:var(--text-1); }
+.feat.muted .feat-tx { color:var(--text-dis); }
+.feat-tx span { display:block; font:400 11px/1.4 var(--font-sans); color:var(--text-3); margin-top:1px; }
+.feat.muted .feat-tx span { color:var(--text-dis); }
+
+/* ── Value-add strip (Live + VOD) ───────────────────── */
+.feat-bonus { display:flex; align-items:center; gap:13px; padding:13px 15px; margin-bottom:16px; border-radius:14px; background:linear-gradient(135deg, rgba(14,165,233,0.10), rgba(99,102,241,0.10)); border:1px solid rgba(14,165,233,0.22); }
+.feat-bonus-ic { width:38px; height:38px; border-radius:11px; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#fff; background:linear-gradient(135deg,#0EA5E9,#6366f1); box-shadow:0 4px 12px rgba(14,165,233,0.3); }
+.feat-bonus-tx { flex:1; min-width:0; }
+.feat-bonus-title { font:700 13.5px/1.3 var(--font-sans); color:var(--text-1); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.feat-bonus-pill { font:700 9px/1 var(--font-sans); letter-spacing:0.6px; text-transform:uppercase; color:#0C8ECB; background:rgba(14,165,233,0.14); border-radius:9999px; padding:4px 8px; }
+.feat-bonus-sub { font:400 11.5px/1.45 var(--font-sans); color:var(--text-3); margin-top:3px; }
+
+/* ── Reassurance footer ─────────────────────────────────── */
+.reassure { width:100%; max-width:920px; margin-top:26px; display:flex; align-items:center; justify-content:center; gap:26px; flex-wrap:wrap; }
+.reassure-item { display:flex; align-items:center; gap:8px; font:500 13px/1 var(--font-sans); color:var(--text-3); }
+.reassure-item svg { color:var(--success-700); }
+.compare-note { width:100%; max-width:920px; margin-top:22px; text-align:center; font:400 13px/1.6 var(--font-sans); color:var(--text-3); }
+.compare-note a { color:var(--info-600); text-decoration:none; font-weight:600; }
+.compare-note a:hover { text-decoration:underline; }
+
+@media (max-width:880px) {
+  .plan-row { grid-template-columns:1fr; gap:22px; }
+  .plan-feats { border-left:none; border-top:1px solid var(--border); padding-left:0; padding-top:20px; }
+}
+@media (max-width:768px) {
+  .sidebar { display:none; }
+  .content { padding:24px 16px 56px; }
+  .feats-grid { grid-template-columns:1fr; }
+}
+
+/* ── New button dropdown ────────────────────────────────── */
+.new-dropdown { position:absolute; left:16px; right:16px; top:calc(100% + 6px); z-index:100; background:var(--neutral-800); border:1px solid rgba(255,255,255,0.1); border-radius:var(--r-lg); padding:6px; box-shadow:0 8px 24px rgba(0,0,0,0.4); display:none; }
+.new-dropdown.open { display:block; animation:fadeIn 150ms; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
+.new-dropdown-item { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:var(--r-md); color:rgba(255,255,255,0.8); font:500 13px/1 var(--font-sans); cursor:pointer; text-decoration:none; transition:background 120ms; }
+.new-dropdown-item:hover { background:rgba(255,255,255,0.08); color:#fff; }
+.new-dropdown-item svg { flex-shrink:0; opacity:0.7; }
+.new-dropdown-sep { height:1px; background:rgba(255,255,255,0.06); margin:4px 0; }
+* { scrollbar-width:thin; scrollbar-color:rgba(0,0,0,0.1) transparent; }
+</style>
+<style id="su-trust-css">.sidebar-user{display:block!important;padding:10px!important;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);}.sidebar-user:hover{background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.14);}.su-top{display:flex;align-items:center;gap:10px;}.su-plan{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,0.08);}.su-plan-badge{display:inline-flex;align-items:center;gap:5px;font:700 9.5px/1 var(--font-sans,sans-serif);letter-spacing:0.5px;text-transform:uppercase;color:#5DC2F1;background:rgba(93,194,241,0.12);border-radius:6px;padding:4px 8px;}.su-trust{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:500 10.5px/1 var(--font-sans,sans-serif);color:rgba(255,255,255,0.42);}.su-trust svg{color:#4ADE80;flex-shrink:0;}</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo" style="cursor:pointer" onclick="window.location='Dashboard.html'" title="Go to My Workspace">
+      <img src="../assets/brand/logo-white.svg" alt="Alendis"/>
+    </div>
+    <div style="position:relative;">
+    <button class="sidebar-new-btn" id="new-btn" onclick="toggleNewMenu()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      New
+      <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-left:auto;opacity:0.5"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="new-dropdown" id="new-dropdown">
+      <a class="new-dropdown-item" href="AddHorse.html">
+        <img src="../assets/brand/horse-head.svg" style="width:15px;height:15px;object-fit:contain;filter:brightness(0) invert(1);" alt=""/>
+        Add Horse
+      </a>
+      <a class="new-dropdown-item" href="Upload.html">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Upload Video
+      </a>
+      <div class="new-dropdown-sep"></div>
+      <a class="new-dropdown-item" href="Videos.html">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        New Folder
+      </a>
+    </div>
+    </div>
+    <div class="sidebar-section-label">My Workspace</div>
+    <a class="nav-item" href="Dashboard.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      My Workspace
+    </a>
+    <a class="nav-item" href="Videos.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg>
+      Videos
+    </a>
+    <a class="nav-item" href="Horses.html">
+      <img src="../assets/brand/horse-head.svg" style="width:16px;height:16px;object-fit:contain;opacity:0.8;" alt=""/>
+      My Horses
+    </a>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Live / VOD</div>
+    <a class="nav-item" href="Live.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12h2M20 12h2M12 2v2M12 20v2M5.6 5.6l1.4 1.4M16.9 16.9l1.4 1.4M5.6 18.4l1.4-1.4M16.9 7.1l1.4-1.4"/></svg>
+      Live
+    </a>
+    <a class="nav-item" href="VOD.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5V8.5z" fill="currentColor" stroke="none"/></svg>
+      VOD
+    </a>
+    <div class="sidebar-bottom">
+      <div class="sidebar-user" onclick="window.location='EditProfile.html'">
+        <div class="su-top">
+          <img class="sb-avatar" src="../assets/photos/user-avatar.jpg" alt="Sigurdur Ólafsson"/>
+          <div style="flex:1;min-width:0">
+            <div class="sb-name">Sigurdur Ólafsson</div>
+            <div class="sb-role">Trainer</div>
+          </div>
+          <svg width="14" height="14" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        </div>
+        <div class="su-plan"><span class="su-plan-badge"><svg width="9" height="9" fill="currentColor" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Freemium plan</span><span class="su-trust"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>Secure</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <a class="topbar-back" href="EditProfile.html">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        Back to Profile
+      </a>
+      <div class="topbar-spacer"></div>
+      <button class="ai-btn" aria-label="Ask Alendis AI" onclick="location.href='Dashboard.html?chat=1'">
+        <img src="../assets/brand/icon-white.svg" style="width:18px;height:18px;object-fit:contain;filter:brightness(0) invert(1);" alt="Alendis AI"/>
+        ASK · Alendis AI
+      </button>
+      <img class="user-avatar" src="../assets/photos/user-avatar.jpg" alt="Sigurdur Ólafsson" onclick="window.location='EditProfile.html'"/>
+    </header>
+
+    <div class="content">
+      <div class="page-head">
+        <div class="page-eyebrow">Plans &amp; Pricing</div>
+        <div class="page-head-title">Turn every ride into measurable progress</div>
+        <div class="page-head-sub">See what AI gait analysis reveals on your free clips. Upgrade to unlock the full biomechanical picture for your whole stable.</div>
+      </div>
+
+      <div class="plans">
+
+        <!-- ── FREEMIUM ───────────────────────────────────── -->
+        <div class="plan-row">
+          <div class="plan-left">
+            <div class="plan-name-row">
+              <div class="plan-name">Freemium</div>
+              <span class="plan-current">Current plan</span>
+            </div>
+            <div class="plan-pitch">Try Alendis on a couple of clips and see how your horse really moves — no card required.</div>
+            <div class="plan-price">
+              <span class="plan-amount">€0</span>
+              <span class="plan-per">forever</span>
+            </div>
+            <div class="plan-sub">Get started at no cost</div>
+            <button class="plan-cta ghost" disabled>Your current plan</button>
+            <div class="plan-note">No credit card needed</div>
+          </div>
+          <div class="plan-feats">
+            <div class="feats-label">What's included</div>
+            <div class="feats-grid">
+              <div class="feat">
+                <span class="feat-ic on"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="feat-tx">2 video uploads<span>One-time trial allowance, not monthly</span></span>
+              </div>
+              <div class="feat">
+                <span class="feat-ic on"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="feat-tx">1 horse profile<span>Build a single longitudinal record</span></span>
+              </div>
+              <div class="feat">
+                <span class="feat-ic on"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="feat-tx">Overall symmetry score<span>A single headline result per clip</span></span>
+              </div>
+              <div class="feat muted">
+                <span class="feat-ic off"><svg width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                <span class="feat-tx">Limited analysis detail<span>Head &amp; pelvis preview only — deeper metrics blurred</span></span>
+              </div>
+              <div class="feat muted">
+                <span class="feat-ic off"><svg width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                <span class="feat-tx">No performance metrics<span>Center of Mass, Hoof, Beat Balance locked</span></span>
+              </div>
+              <div class="feat muted">
+                <span class="feat-ic off"><svg width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                <span class="feat-tx">No history or trends<span>Results aren't tracked over time</span></span>
+              </div>
+            </div>
+
+            <div class="trial-nudge">
+              <div class="trial-nudge-ic">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 13.5 18.5 21 12 16.5 5.5 21 7.5 13.5 2 9 9 9"/></svg>
+              </div>
+              <div class="trial-nudge-tx">
+                <b>Ready for the full picture?</b>
+                <span>Unlock every metric, all 10 horse profiles and the full Live + VOD catalog with Pro.</span>
+              </div>
+              <a class="trial-nudge-link" onclick="choosePlan('Pro Monthly')">Go Pro →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── MONTHLY ────────────────────────────────────── -->
+        <div class="plan-row">
+          <div class="plan-left">
+            <div class="plan-name-row">
+              <div class="plan-name">Pro · Monthly</div>
+            </div>
+            <div class="plan-pitch">The full toolkit for the dedicated rider or trainer. Every metric, every horse, billed month to month.</div>
+            <div class="plan-price">
+              <span class="plan-amount">€26.90</span>
+              <span class="plan-per">/ month</span>
+            </div>
+            <div class="plan-sub">Billed monthly · cancel anytime</div>
+            <button class="plan-cta dark" onclick="choosePlan('Pro Monthly')">Start monthly</button>
+            <div class="plan-note">Switch to yearly later and save</div>
+          </div>
+          <div class="plan-feats">
+            <div class="feats-label">Everything in Freemium, plus</div>
+            <div class="feat-bonus">
+              <div class="feat-bonus-ic">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>
+              </div>
+              <div class="feat-bonus-tx">
+                <div class="feat-bonus-title">Full VOD catalog <span class="feat-bonus-pill">Included</span></div>
+                <div class="feat-bonus-sub">Rewatch the entire on-demand library anytime. Live event streaming is reserved for yearly.</div>
+              </div>
+            </div>
+            <div class="feats-grid">
+              <div class="feat">
+                <span class="feat-ic on"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="feat-tx">50 analyses / month<span>Plenty for daily training sessions</span></span>
+              </div>
+              <div class="feat">
+                <span class="feat-ic on"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="feat-tx">Up to 10 horse profiles<span>Manage your whole string</span></span>
+              </div>
+              <div class="feat">
+                <span class="feat-ic on"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="feat-tx">Full Movement Health<span>Symmetry, limb loading, stride balance, ROM &amp; joint angles</span></span>
+              </div>
+              <div class="feat">
+                <span class="feat-ic on"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="feat-tx">Performance metrics<span>Center of Mass, Hoof Analysis, Beat Balance, Poll Angle</span></span>
+              </div>
+              <div class="feat">
+                <span class="feat-ic on"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="feat-tx">History &amp; AI insights<span>Track trends and get weekly herd guidance</span></span>
+              </div>
+              <div class="feat">
+                <span class="feat-ic on"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="feat-tx">Exportable reports<span>Share health &amp; vet PDFs with your team</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── YEARLY (featured) ──────────────────────────── -->
+        <div class="plan-row featured">
+          <div class="plan-ribbon">
+            <svg width="11" height="11" fill="currentColor" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 13.5 18.5 21 12 16.5 5.5 21 7.5 13.5 2 9 9 9"/></svg>
+            Best value
+          </div>
+          <div class="plan-left">
+            <div class="plan-name-row">
+              <div class="plan-name">Pro · Yearly</div>
+            </div>
+            <div class="plan-pitch">Same complete Pro toolkit, plus priority processing — for committed owners who track all season long.</div>
+            <div class="plan-price">
+              <span class="plan-amount">€299</span>
+              <span class="plan-per">/ year</span>
+            </div>
+            <div class="plan-strike">
+              <span class="plan-old">€322.80</span>
+              <span class="plan-save">
+                <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                Save €23.80
+              </span>
+            </div>
+            <div class="plan-sub">Just €24.92 / month, billed once a year</div>
+            <button class="plan-cta ai" onclick="choosePlan('Pro Yearly')">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 13.5 18.5 21 12 16.5 5.5 21 7.5 13.5 2 9 9 9"/></svg>
+              Go yearly
+            </button>
+            <div class="plan-note">14-day money-back guarantee</div>
+          </div>
+          <div class="plan-feats">
+            <div class="feats-label">Everything in Pro Monthly, plus</div>
+            <div class="feat-bonus">
+              <div class="feat-bonus-ic">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>
+              </div>
+              <div class="feat-bonus-tx">
+                <div class="feat-bonus-title">Live events + full VOD catalog <span class="feat-bonus-pill">Included</span></div>
+                <div class="feat-bonus-sub">Everything in VOD, plus exclusive live event streaming with priority entry to flagship broadcasts.</div>
+              </div>
+            </div>
+            <div class="feats-grid">
+              <div class="feat">
+                <span class="feat-ic on"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="feat-tx">2 months effectively free<span>~7% off vs paying monthly</span></span>
+              </div>
+              <div class="feat">
+                <span class="feat-ic on"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="feat-tx">Priority video processing<span>Your analyses jump the queue</span></span>
+              </div>
+              <div class="feat">
+                <span class="feat-ic on"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="feat-tx">Locked annual price<span>No mid-year price changes</span></span>
+              </div>
+              <div class="feat">
+                <span class="feat-ic on"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="feat-tx">Early access to new metrics<span>Be first on new biomechanics models</span></span>
+              </div>
+              <div class="feat">
+                <span class="feat-ic on"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="feat-tx">Season-long trends<span>Compare spring vs competition form</span></span>
+              </div>
+              <div class="feat">
+                <span class="feat-ic on"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                <span class="feat-tx">Priority support<span>Faster answers from our equine team</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Reassurance -->
+      <div class="reassure">
+        <div class="reassure-item">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Cancel anytime
+        </div>
+        <div class="reassure-item">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Secure payment
+        </div>
+        <div class="reassure-item">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          14-day guarantee on yearly
+        </div>
+      </div>
+
+      <div class="compare-note">
+        Questions about which plan fits your stable? <a href="#" onclick="return false;">Talk to our team →</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+function toggleNewMenu() {
+  document.getElementById('new-dropdown').classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#new-btn') && !e.target.closest('#new-dropdown')) {
+    document.getElementById('new-dropdown').classList.remove('open');
+  }
+});
+function choosePlan(name) {
+  var plan = name === 'Pro Yearly' ? 'yearly' : 'monthly';
+  window.location = 'Checkout.html?plan=' + plan;
+}
+</script>
+</body>
+</html>

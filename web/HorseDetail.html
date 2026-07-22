@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Alendis · Horse Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"/>
+<style>
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+:root {
+  --bg:#F4F5F7; --surface:#FFFFFF; --border:rgba(0,0,0,0.07); --border-strong:rgba(0,0,0,0.13);
+  --text-1:#111827; --text-2:#4B5563; --text-3:#6B7280; --text-dis:#9CA3AF;
+  --info-500:#0EA5E9; --info-600:#0C8ECB; --info-400-dk:#5DC2F1;
+  --success-500:#22C55E; --success-700:#1B9047;
+  --warning-500:#F59E0B; --warning-100:#FFFDF3;
+  --danger-500:#EF4444;
+  --ai-500:#8B5CF6; --ai-100:#F9F8FF;
+  --neutral-950:#0A0A0A; --neutral-900:#111111;
+  --r-sm:4px; --r-md:8px; --r-lg:12px; --r-xl:16px; --r-2xl:20px;
+  --sidebar-w:240px; --topbar-h:56px;
+  --font-sans:"Inter",-apple-system,sans-serif;
+  --font-metric:"Space Grotesk","Inter",sans-serif;
+}
+html,body { height:100%; background:var(--bg); font-family:var(--font-sans); color:var(--text-1); -webkit-font-smoothing:antialiased; }
+
+/* ── Shell ──────────────────────────────────────────────── */
+.shell { display:flex; height:100vh; overflow:hidden; }
+
+/* ── Sidebar nav ────────────────────────────────────────── */
+.sidebar { width:var(--sidebar-w); flex-shrink:0; background:var(--neutral-950); display:flex; flex-direction:column; height:100vh; overflow-y:auto; position:relative; z-index:20; }
+.sidebar::-webkit-scrollbar { width:0; }
+.sidebar-logo { padding:20px 20px 16px; display:flex; align-items:center; border-bottom:1px solid rgba(255,255,255,0.06); flex-shrink:0; }
+.sidebar-logo img { height:35px; width:auto; }
+.sidebar-new-btn { margin:16px 16px 8px; display:flex; align-items:center; justify-content:center; gap:6px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:var(--r-md); padding:9px 16px; color:#fff; font:600 13px/1 var(--font-sans); cursor:pointer; }
+.sidebar-section-label { padding:16px 16px 6px; font:600 10px/1 var(--font-sans); letter-spacing:1.2px; text-transform:uppercase; color:rgba(255,255,255,0.3); }
+.nav-item { display:flex; align-items:center; gap:10px; padding:8px 16px; border-radius:var(--r-md); margin:1px 8px; font:500 13px/1.3 var(--font-sans); color:rgba(255,255,255,0.55); cursor:pointer; text-decoration:none; transition:background 120ms,color 120ms; position:relative; }
+.nav-item:hover { background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.85); }
+.nav-item.active { background:rgba(93,194,241,0.12); color:var(--info-400-dk); }
+.nav-item.active::before { content:''; position:absolute; left:-8px; top:50%; transform:translateY(-50%); width:3px; height:20px; border-radius:0 2px 2px 0; background:var(--info-400-dk); }
+.nav-item svg { flex-shrink:0; opacity:0.8; }
+.nav-item .nav-arrow { margin-left:auto; opacity:0.4; }
+.sidebar-divider { height:1px; background:rgba(255,255,255,0.06); margin:8px 16px; }
+.sidebar-bottom { margin-top:auto; padding:12px; border-top:1px solid rgba(255,255,255,0.06); }
+.sidebar-user { display:flex; align-items:center; gap:10px; padding:8px; border-radius:var(--r-md); cursor:pointer; }
+.sb-avatar { width:32px; height:32px; border-radius:50%; background:var(--info-500); color:#fff; display:flex; align-items:center; justify-content:center; font:700 13px/1 var(--font-sans); flex-shrink:0; }
+.sb-name { font:600 12px/1.3 var(--font-sans); color:#fff; }
+.sb-role { font:400 11px/1.2 var(--font-sans); color:rgba(255,255,255,0.4); }
+
+/* ── Main ───────────────────────────────────────────────── */
+.main { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+
+/* ── Topbar ─────────────────────────────────────────────── */
+.topbar { height:var(--topbar-h); flex-shrink:0; background:var(--surface); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; padding:0 28px; z-index:10; }
+.topbar-back { display:flex; align-items:center; gap:6px; font:500 13px/1 var(--font-sans); color:var(--text-3); cursor:pointer; text-decoration:none; transition:color 120ms; }
+.topbar-back:hover { color:var(--text-1); }
+.topbar-spacer { flex:1; }
+.topbar-action { width:34px; height:34px; border-radius:var(--r-md); border:1px solid var(--border); background:var(--surface); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-3); transition:border-color 120ms; }
+.topbar-action:hover { border-color:var(--border-strong); color:var(--text-1); }
+.ai-btn { display:flex; align-items:center; gap:8px; background:linear-gradient(135deg,#6366f1,#8B5CF6); border-radius:var(--r-lg); padding:8px 14px; color:#fff; font:600 12px/1 var(--font-sans); cursor:pointer; border:none; transition:opacity 150ms; }
+.ai-btn:hover { opacity:0.9; }
+.user-avatar { width:32px; height:32px; border-radius:50%; background:var(--danger-500); color:#fff; display:flex; align-items:center; justify-content:center; font:700 13px/1 var(--font-sans); cursor:pointer; flex-shrink:0; }
+
+/* ── Horse header ───────────────────────────────────────── */
+.horse-header {
+  background:var(--surface); border-bottom:1px solid var(--border);
+  padding:20px 28px 0; flex-shrink:0;
+}
+.horse-header-top { display:flex; align-items:center; gap:16px; margin-bottom:16px; }
+.horse-avatar-lg {
+  width:64px; height:64px; border-radius:var(--r-xl); overflow:hidden;
+  flex-shrink:0; border:2px solid var(--border);
+}
+.horse-avatar-lg img { width:100%; height:100%; object-fit:cover; }
+.horse-header-name { font:700 22px/1.2 var(--font-sans); letter-spacing:-0.4px; color:var(--text-1); }
+.horse-header-meta { font:400 13px/1.4 var(--font-sans); color:var(--text-3); margin-top:2px; }
+.horse-header-owner { font:500 12px/1.3 var(--font-sans); color:var(--text-dis); margin-top:2px; }
+.horse-header-actions { margin-left:auto; display:flex; gap:8px; }
+
+/* ── Tabs ───────────────────────────────────────────────── */
+.horse-tabs { display:flex; gap:0; }
+.horse-tab {
+  padding:12px 18px; font:500 13px/1 var(--font-sans);
+  color:var(--text-3); border:none; background:none; cursor:pointer;
+  border-bottom:2px solid transparent; margin-bottom:-1px;
+  transition:color 120ms;
+  display:flex; align-items:center; gap:7px;
+}
+.horse-tab:hover { color:var(--text-1); }
+.horse-tab.active { color:var(--text-1); border-bottom-color:var(--text-1); font-weight:600; }
+
+/* ── Content area ───────────────────────────────────────── */
+.content-area { flex:1; overflow-y:auto; padding:24px 28px 56px; }
+.content-area::-webkit-scrollbar { width:5px; }
+.content-area::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.1); border-radius:3px; }
+
+/* ── 2-col layout ───────────────────────────────────────── */
+.two-col { display:grid; grid-template-columns:1fr 340px; gap:16px; align-items:start; }
+
+/* ── Card ───────────────────────────────────────────────── */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-xl); overflow:hidden; margin-bottom:14px; }
+.card-head { padding:16px 20px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.card-title { font:600 14px/1 var(--font-sans); color:var(--text-1); display:flex; align-items:center; gap:8px; }
+.card-eyebrow { font:600 10px/1 var(--font-sans); letter-spacing:1px; text-transform:uppercase; color:var(--text-3); }
+.card-body { padding:20px; }
+.card-action { font:500 12px/1 var(--font-sans); color:var(--info-600); cursor:pointer; background:none; border:none; padding:0; }
+
+/* ── Performance card ───────────────────────────────────── */
+.perf-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.perf-block { background:var(--bg); border-radius:var(--r-lg); padding:14px; }
+.perf-block-label { font:600 10px/1 var(--font-sans); letter-spacing:1px; text-transform:uppercase; color:var(--text-3); margin-bottom:10px; }
+.readiness-val { font:700 44px/1 var(--font-metric); letter-spacing:-2px; color:var(--text-1); font-variant-numeric:tabular-nums; }
+.readiness-sub { font:400 12px/1.4 var(--font-sans); color:var(--text-dis); margin-top:4px; }
+
+/* Trajectory placeholder */
+.trajectory-empty { padding:40px 20px; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+.trajectory-empty svg { opacity:0.2; }
+.trajectory-empty p { font:400 12px/1.5 var(--font-sans); color:var(--text-dis); }
+
+/* Score rows */
+.score-row { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); }
+.score-row:last-child { border-bottom:none; }
+.score-icon { width:32px; height:32px; border-radius:var(--r-md); background:var(--bg); display:flex; align-items:center; justify-content:center; color:var(--text-3); flex-shrink:0; }
+.score-name { font:500 13px/1.3 var(--font-sans); color:var(--text-1); flex:1; }
+.score-sub  { font:400 11px/1 var(--font-sans); color:var(--text-dis); }
+.score-val  { font:700 14px/1 var(--font-metric); color:var(--text-1); font-variant-numeric:tabular-nums; text-align:right; }
+.score-badge { padding:3px 9px; border-radius:var(--r-sm); font:600 11px/1 var(--font-sans); }
+.score-badge.optimal { background:rgba(34,197,94,0.1); color:var(--success-700); }
+.score-badge.nodata  { background:var(--bg); color:var(--text-dis); }
+
+/* ── Stewardship card ───────────────────────────────────── */
+.person-row { display:flex; align-items:center; gap:12px; }
+.person-avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:700 14px/1 var(--font-sans); color:#fff; flex-shrink:0; }
+.person-name { font:600 14px/1.3 var(--font-sans); color:var(--text-1); }
+.person-role { font:400 12px/1.2 var(--font-sans); color:var(--text-3); margin-top:2px; }
+.person-since { font:400 11px/1 var(--font-sans); color:var(--text-dis); margin-top:3px; display:flex; align-items:center; gap:4px; }
+
+.custody-info { display:flex; align-items:center; gap:8px; padding:10px 14px; background:rgba(34,197,94,0.06); border-radius:var(--r-md); margin-top:12px; font:400 12px/1.4 var(--font-sans); color:var(--text-2); }
+
+.change-btn { width:100%; margin-top:12px; padding:10px; border-radius:var(--r-md); border:1px solid var(--border); background:var(--surface); font:500 13px/1 var(--font-sans); color:var(--text-2); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; transition:border-color 120ms; }
+.change-btn:hover { border-color:var(--border-strong); }
+
+/* Team roster */
+.roster-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+.roster-row:last-child { border-bottom:none; }
+.roster-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.roster-name { font:500 13px/1.3 var(--font-sans); color:var(--text-1); flex:1; }
+.roster-role-tag { padding:3px 8px; border-radius:var(--r-sm); font:500 11px/1 var(--font-sans); }
+.roster-role-tag.custodian { background:rgba(245,158,11,0.1); color:var(--warning-500); }
+
+/* Location */
+.location-row { display:flex; align-items:center; gap:12px; padding:12px 0; }
+.location-icon { width:36px; height:36px; border-radius:var(--r-md); background:var(--bg); display:flex; align-items:center; justify-content:center; color:var(--text-3); flex-shrink:0; }
+.location-label { font:500 13px/1.3 var(--font-sans); color:var(--text-2); }
+.location-sub   { font:400 11px/1.2 var(--font-sans); color:var(--text-dis); }
+
+/* Access */
+.access-row { display:flex; align-items:center; gap:12px; }
+.manage-btn { margin-left:auto; padding:8px 16px; border-radius:var(--r-md); background:var(--neutral-950); color:#fff; font:600 12px/1 var(--font-sans); border:none; cursor:pointer; transition:opacity 120ms; }
+.manage-btn:hover { opacity:0.85; }
+
+/* ── Exercise summary ───────────────────────────────────── */
+.ex-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.ex-block { border:1px solid var(--border); border-radius:var(--r-lg); padding:16px; }
+.ex-block-label { font:600 10px/1 var(--font-sans); letter-spacing:1px; text-transform:uppercase; color:var(--text-3); margin-bottom:12px; }
+.ex-empty { display:flex; flex-direction:column; align-items:center; gap:8px; padding:16px 0; text-align:center; }
+.ex-empty svg { opacity:0.25; }
+.ex-empty p { font:400 12px/1.4 var(--font-sans); color:var(--text-dis); }
+.ex-empty-link { font:500 12px/1 var(--font-sans); color:var(--info-600); cursor:pointer; }
+.ex-add-btn { display:flex; align-items:center; justify-content:center; gap:5px; padding:8px 14px; border-radius:var(--r-md); border:1px solid var(--border); background:var(--surface); font:500 12px/1 var(--font-sans); color:var(--text-2); cursor:pointer; margin-top:8px; transition:border-color 120ms; }
+.ex-add-btn:hover { border-color:var(--border-strong); }
+
+/* GMRS score circle */
+.gmrs-row { display:flex; align-items:center; gap:16px; margin-bottom:12px; }
+.gmrs-circle { width:56px; height:56px; border-radius:50%; border:3px solid var(--success-500); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.gmrs-val { font:700 22px/1 var(--font-metric); color:var(--text-1); font-variant-numeric:tabular-nums; }
+.gmrs-label { font:600 9px/1 var(--font-sans); letter-spacing:1px; text-transform:uppercase; color:var(--text-3); margin-top:2px; }
+.risk-badge { padding:5px 12px; border-radius:var(--r-md); font:600 12px/1 var(--font-sans); background:rgba(34,197,94,0.1); color:var(--success-700); }
+
+/* ── AI recommendation ──────────────────────────────────── */
+.ai-rec { background:var(--ai-100); border:1px solid rgba(139,92,246,0.15); border-left:3px solid var(--ai-500); border-radius:var(--r-xl); padding:16px; margin-bottom:14px; }
+.ai-rec-label { font:600 10px/1 var(--font-sans); letter-spacing:1px; text-transform:uppercase; color:var(--ai-500); margin-bottom:8px; }
+.ai-rec-body { font:400 13px/1.6 var(--font-sans); color:var(--text-1); }
+
+/* ── Activity log ───────────────────────────────────────── */
+.activity-item { display:flex; align-items:flex-start; gap:14px; padding:12px 0; border-bottom:1px solid var(--border); }
+.activity-item:last-child { border-bottom:none; }
+.activity-date { font:600 12px/1.2 var(--font-metric); color:var(--text-1); width:36px; flex-shrink:0; text-align:center; }
+.activity-date-month { font:400 10px/1 var(--font-sans); color:var(--text-dis); text-align:center; }
+.activity-icon { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.activity-text { font:500 13px/1.4 var(--font-sans); color:var(--text-1); }
+.activity-sub  { font:400 11px/1.3 var(--font-sans); color:var(--text-3); margin-top:2px; }
+
+/* ── Videos tab ─────────────────────────────────────────── */
+.video-row { display:flex; align-items:center; gap:14px; padding:12px 0; border-bottom:1px solid var(--border); cursor:pointer; }
+.video-row:last-child { border-bottom:none; }
+.video-row:hover .vr-title { color:var(--info-600); }
+.vr-thumb { width:100px; height:66px; border-radius:var(--r-md); overflow:hidden; position:relative; flex-shrink:0; background:#1a1a1a; }
+.vr-thumb img { width:100%; height:100%; object-fit:cover; }
+.vr-dur { position:absolute; bottom:4px; right:4px; background:rgba(0,0,0,0.65); border-radius:3px; padding:2px 5px; font:600 10px/1 var(--font-metric); color:#fff; }
+.vr-title { font:600 14px/1.3 var(--font-sans); color:var(--text-1); transition:color 120ms; }
+.vr-meta { font:400 12px/1.3 var(--font-sans); color:var(--text-dis); margin-top:4px; }
+.vr-sym { font:700 14px/1 var(--font-metric); font-variant-numeric:tabular-nums; }
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width:1100px) { .two-col { grid-template-columns:1fr; } }
+@media (max-width:768px)  { .sidebar { display:none; } .content-area { padding:16px; } }
+
+
+/* ── New button dropdown ────────────────────────────────── */
+.new-dropdown {
+  position:absolute; left:16px; right:16px;
+  top:calc(100% + 6px); z-index:100;
+  background:var(--neutral-800,#1F1F1F); border:1px solid rgba(255,255,255,0.1);
+  border-radius:var(--r-lg); padding:6px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.4);
+  display:none;
+}
+.new-dropdown.open { display:block; animation:fadeIn 150ms; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:none} }
+.new-dropdown-item {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 12px; border-radius:var(--r-md);
+  color:rgba(255,255,255,0.8); font:500 13px/1 var(--font-sans);
+  cursor:pointer; text-decoration:none;
+  transition:background 120ms;
+}
+.new-dropdown-item:hover { background:rgba(255,255,255,0.08); color:#fff; }
+.new-dropdown-item svg { flex-shrink:0; opacity:0.7; }
+.new-dropdown-sep { height:1px; background:rgba(255,255,255,0.06); margin:4px 0; }
+* { scrollbar-width:thin; scrollbar-color:rgba(0,0,0,0.1) transparent; }
+</style>
+<style id="su-trust-css">.sidebar-user{display:block!important;padding:10px!important;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);}.sidebar-user:hover{background:rgba(255,255,255,0.07);border-color:rgba(255,255,255,0.14);}.su-top{display:flex;align-items:center;gap:10px;}.su-plan{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,0.08);}.su-plan-badge{display:inline-flex;align-items:center;gap:5px;font:700 9.5px/1 var(--font-sans,sans-serif);letter-spacing:0.5px;text-transform:uppercase;color:#5DC2F1;background:rgba(93,194,241,0.12);border-radius:6px;padding:4px 8px;}.su-trust{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:500 10.5px/1 var(--font-sans,sans-serif);color:rgba(255,255,255,0.42);}.su-trust svg{color:#4ADE80;flex-shrink:0;}</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ── SIDEBAR ───────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo" style="cursor:pointer" onclick="window.location='Dashboard.html'" title="Go to My Workspace">
+      <img src="../assets/brand/logo-white.svg" alt="Alendis"/>
+    </div>
+    <div style="position:relative;">
+    <button class="sidebar-new-btn" id="new-btn" onclick="toggleNewMenu()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      New
+      <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-left:auto;opacity:0.5"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="new-dropdown" id="new-dropdown">
+      <a class="new-dropdown-item" href="AddHorse.html">
+        <img src="../assets/brand/horse-head.svg" style="width:15px;height:15px;object-fit:contain;filter:brightness(0) invert(1);" alt=""/>
+        Add Horse
+      </a>
+      <a class="new-dropdown-item" href="Upload.html">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Upload Video
+      </a>
+      <div class="new-dropdown-sep"></div>
+      <a class="new-dropdown-item" href="Videos.html">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        New Folder
+      </a>
+    </div>
+    </div>
+    <div class="sidebar-section-label">My Workspace</div>
+    <a class="nav-item" href="Dashboard.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="Videos.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg>
+      Videos
+    </a>
+    <a class="nav-item active" href="Horses.html">
+      <img src="../assets/brand/horse-head.svg" style="width:16px;height:16px;object-fit:contain;opacity:0.9;" alt=""/>
+      Horse Profiles
+      <svg class="nav-arrow" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </a>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Live / VOD</div>
+    <a class="nav-item" href="Live.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12h2M20 12h2M12 2v2M12 20v2M5.6 5.6l1.4 1.4M16.9 16.9l1.4 1.4M5.6 18.4l1.4-1.4M16.9 7.1l1.4-1.4"/></svg>
+      Live
+    </a>
+    <a class="nav-item" href="VOD.html">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5V8.5z" fill="currentColor" stroke="none"/></svg>
+      VOD
+    </a>
+    <div class="sidebar-bottom">
+      <div class="sidebar-user">
+        <div class="su-top">
+          <div class="sb-avatar">LP</div>
+          <div style="flex:1;min-width:0">
+            <div class="sb-name">Landruys Puente</div>
+            <div class="sb-role">Owner</div>
+          </div>
+        </div>
+        <div class="su-plan"><span class="su-plan-badge"><svg width="9" height="9" fill="currentColor" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Free plan</span><span class="su-trust"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>Secure</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ─────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <a class="topbar-back" href="Horses.html">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        Horse Profiles
+      </a>
+      <div class="topbar-spacer"></div>
+      <button class="topbar-action" title="Edit">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </button>
+      <button class="topbar-action" title="Share">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      </button>
+      <button class="topbar-action" title="Team">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </button>
+      <button class="ai-btn" aria-label="Ask Alendis AI" onclick="location.href='Dashboard.html?chat=1'">
+        <img src="../assets/brand/icon-white.svg" style="width:18px;height:18px;object-fit:contain;filter:brightness(0) invert(1);" alt="Alendis AI"/>
+        ASK · Alendis AI
+      </button>
+      <div class="user-avatar">L</div>
+    </header>
+
+    <!-- Horse header -->
+    <div class="horse-header">
+      <div class="horse-header-top">
+        <div class="horse-avatar-lg">
+          <img src="../assets/photos/horse-white-riding.jpg" alt="Thor"/>
+        </div>
+        <div>
+          <div class="horse-header-name">Thor</div>
+          <div class="horse-header-meta">Icelandic · Gelding · 9 years</div>
+          <div class="horse-header-owner">Landruys Puente Gil</div>
+        </div>
+        <div class="horse-header-actions">
+          <button style="padding:7px 14px;border-radius:9999px;background:var(--neutral-950);color:#fff;font:600 12px/1 var(--font-sans);border:none;cursor:pointer;display:flex;align-items:center;gap:5px;">
+            <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Upload Video
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="horse-tabs" id="horse-tabs">
+        <button class="horse-tab active" data-tab="dashboard">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </button>
+        <button class="horse-tab" data-tab="biomechanics">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Biomechanics
+        </button>
+        <button class="horse-tab" data-tab="genomics">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M2 12s4-8 10-8 10 8 10 8-4 8-10 8-10-8-10-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Genomics
+        </button>
+        <button class="horse-tab" data-tab="care">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          Care
+        </button>
+        <button class="horse-tab" data-tab="training">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Training
+        </button>
+        <button class="horse-tab" data-tab="videos">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z" fill="currentColor" stroke="none"/></svg>
+          Videos
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab content -->
+    <div class="content-area">
+
+      <!-- ── DASHBOARD TAB ─────────────────────────────── -->
+      <div id="tab-dashboard">
+        <div class="two-col">
+
+          <!-- LEFT column -->
+          <div>
+            <!-- AI recommendation -->
+            <div class="ai-rec">
+              <div class="ai-rec-label">AI Recommendation</div>
+              <div class="ai-rec-body">Beat balance in Tölt has been trending upward for 3 weeks. Consider adding collected canter intervals to build topline strength.</div>
+            </div>
+
+            <!-- Performance & Fitness -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-eyebrow">Performance &amp; Fitness Status</div>
+                  <div style="font:400 11px/1 var(--font-sans);color:var(--text-dis);margin-top:4px;">REF: N/A · Upload videos to begin</div>
+                </div>
+                <div style="font:400 11px/1 var(--font-sans);color:var(--text-dis);">LAST ANALYSIS: —</div>
+              </div>
+              <div class="card-body">
+                <div class="perf-grid">
+                  <div class="perf-block">
+                    <div class="perf-block-label">Readiness Index</div>
+                    <div class="readiness-val">—</div>
+                    <div style="font:400 11px/1 var(--font-sans);color:var(--text-dis);margin-top:2px;">/100</div>
+                    <div class="readiness-sub">Upload and analyze videos to begin</div>
+                  </div>
+                  <div class="perf-block">
+                    <div class="perf-block-label">Recent Exercise Performance Trajectory</div>
+                    <div class="trajectory-empty">
+                      <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                      <p>Upload and analyze videos to see performance trajectory</p>
+                    </div>
+                  </div>
+                </div>
+                <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
+                  <div class="score-row">
+                    <div class="score-icon" style="background:rgba(14,165,233,0.08);color:var(--info-500)">
+                      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    </div>
+                    <div><div class="score-name">Biomechanics</div><div class="score-sub">PRO</div></div>
+                    <div><span class="score-badge optimal">OPTIMAL</span></div>
+                    <div class="score-val">0</div>
+                  </div>
+                  <div class="score-row">
+                    <div class="score-icon" style="background:rgba(139,92,246,0.08);color:var(--ai-500)">
+                      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 12s4-8 10-8 10 8 10 8-4 8-10 8-10-8-10-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </div>
+                    <div><div class="score-name">Genetics</div><div class="score-sub">WGS</div></div>
+                    <div><span class="score-badge nodata">NO DATA</span></div>
+                    <div class="score-val" style="color:var(--text-dis)">—</div>
+                  </div>
+                  <div class="score-row">
+                    <div class="score-icon">
+                      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    </div>
+                    <div><div class="score-name">Physiology</div><div class="score-sub">RNAi</div></div>
+                    <div><span class="score-badge nodata">NO DATA</span></div>
+                    <div class="score-val" style="color:var(--text-dis)">—</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Exercise & Movement Summary -->
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  Exercise &amp; Movement Summary
+                </div>
+                <div class="gmrs-row" style="margin-bottom:0">
+                  <div class="gmrs-circle"><div><div class="gmrs-val">0</div><div class="gmrs-label">GMRS</div></div></div>
+                  <span class="risk-badge">Low risk</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="ex-grid">
+                  <div class="ex-block">
+                    <div class="ex-block-label">GMRS Trend</div>
+                    <div class="ex-empty">
+                      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+                      <p>No GMRS Trend Data. Upload and analyze videos to see movement risk trends.</p>
+                      <span class="ex-empty-link">Go to Biomechanics →</span>
+                    </div>
+                  </div>
+                  <div class="ex-block">
+                    <div class="ex-block-label">Training Diary</div>
+                    <div class="ex-empty">
+                      <p>No training data recorded</p>
+                      <button class="ex-add-btn">
+                        <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                        Add Session
+                      </button>
+                    </div>
+                  </div>
+                  <div class="ex-block">
+                    <div class="ex-block-label">Pattern Analysis</div>
+                    <div class="ex-empty">
+                      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                      <p>No analysis available yet. Upload videos to get movement pattern insights.</p>
+                    </div>
+                  </div>
+                  <div class="ex-block" style="border-color:rgba(139,92,246,0.2);background:var(--ai-100)">
+                    <div class="ex-block-label" style="color:var(--ai-500)">Genomic Data</div>
+                    <div class="ex-empty">
+                      <svg width="24" height="24" fill="none" stroke="var(--ai-500)" stroke-width="1.5" viewBox="0 0 24 24"><path d="M2 12s4-8 10-8 10 8 10 8-4 8-10 8-10-8-10-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      <p style="color:var(--ai-500)">No Genomic Data. Unlock genetic insights with whole genome sequencing.</p>
+                      <button style="padding:7px 14px;border-radius:var(--r-md);background:var(--ai-500);color:#fff;font:600 11px/1 var(--font-sans);border:none;cursor:pointer;">+ Order WGS Package</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  Recent Activity
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="activity-item">
+                  <div>
+                    <div class="activity-date">18</div>
+                    <div class="activity-date-month">MAR</div>
+                  </div>
+                  <div class="activity-icon" style="background:rgba(239,68,68,0.1)">
+                    <svg width="13" height="13" fill="none" stroke="var(--danger-500)" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  </div>
+                  <div>
+                    <div class="activity-text">Landruys Puente Gil assigned as Custodian</div>
+                    <div class="activity-sub">Owner currently active on the team.</div>
+                  </div>
+                  <div style="margin-left:auto;font:500 11px/1 var(--font-sans);color:var(--text-dis)">Owner</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT column: Stewardship -->
+          <div>
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  Stewardship &amp; Custody
+                </div>
+                <span style="font:500 11px/1 var(--font-sans);color:var(--text-dis);background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:3px 8px;">1 Member</span>
+              </div>
+              <div class="card-body">
+                <div style="font:600 10px/1 var(--font-sans);letter-spacing:1px;text-transform:uppercase;color:var(--success-500);margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+                  <svg width="10" height="10" fill="var(--success-500)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>
+                  Active Responsible Person
+                </div>
+                <div class="person-row">
+                  <div class="person-avatar" style="background:linear-gradient(135deg,#0EA5E9,#8B5CF6)">LPG</div>
+                  <div style="flex:1">
+                    <div class="person-name">Landruys Puente Gil</div>
+                    <div class="person-role">Owner</div>
+                    <div class="person-since">
+                      <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                      Responsible for 57 days
+                    </div>
+                  </div>
+                  <button class="card-action">View History</button>
+                </div>
+                <div class="custody-info">
+                  <svg width="14" height="14" fill="none" stroke="var(--success-700)" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  Daily care authority · Routine decisions · Primary contact
+                </div>
+                <button class="change-btn">
+                  <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                  Change Responsible Person
+                </button>
+              </div>
+            </div>
+
+            <!-- Team roster -->
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  Team Roster
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="roster-row">
+                  <span class="roster-dot" style="background:var(--success-500)"></span>
+                  <span class="roster-name">Landruys Puente Gil</span>
+                  <span style="font:400 11px/1 var(--font-sans);color:var(--text-dis)">Owner</span>
+                  <svg width="14" height="14" fill="none" stroke="var(--text-dis)" stroke-width="1.8" viewBox="0 0 24 24" style="margin-left:8px"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                  <span class="roster-role-tag custodian">Custodian</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Location -->
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  Current Location
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="location-row">
+                  <div class="location-icon">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  </div>
+                  <div>
+                    <div class="location-label">Location not recorded</div>
+                    <div class="location-sub">No active residency</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Access control -->
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  Access Control
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="access-row">
+                  <div style="width:36px;height:36px;border-radius:var(--r-md);background:rgba(14,165,233,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <svg width="16" height="16" fill="none" stroke="var(--info-500)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                  </div>
+                  <div>
+                    <div style="font:600 13px/1 var(--font-sans);color:var(--text-1)">1 team member</div>
+                    <div style="font:400 11px/1.2 var(--font-sans);color:var(--text-dis)">1 owner</div>
+                  </div>
+                  <button class="manage-btn">Manage Access →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── VIDEOS TAB (hidden by default) ───────────── -->
+      <div id="tab-videos" style="display:none">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Videos · Thor</div>
+            <a href="Videos.html" style="font:500 12px/1 var(--font-sans);color:var(--info-600);text-decoration:none;">See all →</a>
+          </div>
+          <div class="card-body" id="horse-videos-list"></div>
+        </div>
+      </div>
+
+      <!-- ── OTHER TABS (placeholder) ─────────────────── -->
+      <div id="tab-biomechanics" style="display:none">
+        <div class="card"><div class="card-body" style="padding:48px;text-align:center;color:var(--text-dis)">
+          <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="opacity:0.3;margin:0 auto 12px;display:block"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <div style="font:600 15px/1 var(--font-sans);color:var(--text-2);margin-bottom:6px">Biomechanics</div>
+          <div style="font:400 13px/1.5 var(--font-sans)">Upload and analyze videos to unlock biomechanics data for Thor.</div>
+        </div></div>
+      </div>
+      <div id="tab-genomics" style="display:none">
+        <div class="card"><div class="card-body" style="padding:48px;text-align:center;color:var(--text-dis)">
+          <svg width="36" height="36" fill="none" stroke="var(--ai-500)" stroke-width="1.5" viewBox="0 0 24 24" style="opacity:0.6;margin:0 auto 12px;display:block"><path d="M2 12s4-8 10-8 10 8 10 8-4 8-10 8-10-8-10-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <div style="font:600 15px/1 var(--font-sans);color:var(--text-2);margin-bottom:6px">No Genomic Data</div>
+          <div style="font:400 13px/1.5 var(--font-sans)">Unlock genetic insights with whole genome sequencing.</div>
+          <button style="margin-top:16px;padding:9px 20px;border-radius:var(--r-md);background:var(--ai-500);color:#fff;font:600 12px/1 var(--font-sans);border:none;cursor:pointer;">+ Order WGS Package</button>
+        </div></div>
+      </div>
+      <div id="tab-care" style="display:none">
+        <div class="card"><div class="card-body" style="padding:48px;text-align:center;color:var(--text-dis)">
+          <svg width="36" height="36" fill="none" stroke="var(--danger-500)" stroke-width="1.5" viewBox="0 0 24 24" style="opacity:0.5;margin:0 auto 12px;display:block"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <div style="font:600 15px/1 var(--font-sans);color:var(--text-2);margin-bottom:6px">Clinical History</div>
+          <div style="font:400 13px/1.5 var(--font-sans)">No clinical observations recorded yet.</div>
+        </div></div>
+      </div>
+      <div id="tab-training" style="display:none">
+        <div class="card"><div class="card-body" style="padding:48px;text-align:center;color:var(--text-dis)">
+          <svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="opacity:0.3;margin:0 auto 12px;display:block"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <div style="font:600 15px/1 var(--font-sans);color:var(--text-2);margin-bottom:6px">Training Log</div>
+          <div style="font:400 13px/1.5 var(--font-sans)">No training sessions recorded yet.</div>
+        </div></div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+/* ── Videos data ────────────────────────────────────────── */
+const VIDEOS = [
+  { title:'Morning Session · Tölt Training', date:'Apr 18, 2026', dur:'2:34', sym:96.8, cover:'../assets/photos/horse-white-riding.jpg' },
+  { title:'Competition Prep · Beat Balance',  date:'Apr 15, 2026', dur:'4:05', sym:91.5, cover:'../assets/photos/horse-dark-trot.jpg' },
+  { title:'Field Gallop · Interval 03',       date:'Apr 16, 2026', dur:'1:48', sym:null, cover:'../assets/photos/horse-warmup-bay.jpg' },
+];
+
+const vList = document.getElementById('horse-videos-list');
+VIDEOS.forEach(v => {
+  const el = document.createElement('div');
+  el.className = 'video-row'; el.onclick = () => window.location = 'VideoAnalysis.html';
+  el.innerHTML = `
+    <div class="vr-thumb">
+      <img src="${v.cover}" alt="${v.title}" loading="lazy"/>
+      <div class="vr-dur">${v.dur}</div>
+    </div>
+    <div style="flex:1;min-width:0">
+      <div class="vr-title">${v.title}</div>
+      <div class="vr-meta">${v.date}</div>
+    </div>
+    ${v.sym ? `<div class="vr-sym">${v.sym}%<span style="font:400 11px/1 var(--font-sans);color:var(--text-dis);margin-left:3px">sym</span></div>` : '<div style="font:400 12px/1 var(--font-sans);color:var(--warning-500)">Analyzing…</div>'}
+  `;
+  vList.appendChild(el);
+});
+
+/* ── Tab switching ──────────────────────────────────────── */
+const TABS = ['dashboard','biomechanics','genomics','care','training','videos'];
+document.querySelectorAll('.horse-tab').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const t = this.dataset.tab;
+    document.querySelectorAll('.horse-tab').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    TABS.forEach(id => {
+      const el = document.getElementById('tab-' + id);
+      if (el) el.style.display = id === t ? 'block' : 'none';
+    });
+  });
+});
+
+/* ── New menu toggle ───────────────────────────────────── */
+function toggleNewMenu() {
+  const dd = document.getElementById('new-dropdown');
+  if (dd) dd.classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#new-btn') && !e.target.closest('#new-dropdown')) {
+    const dd = document.getElementById('new-dropdown');
+    if (dd) dd.classList.remove('open');
+  }
+});
+
+/* ── Deep-link: open a tab via ?tab= ─────────────────────── */
+(function(){
+  const t = new URLSearchParams(location.search).get('tab');
+  if (t && TABS.includes(t)) {
+    const btn = document.querySelector('.horse-tab[data-tab="' + t + '"]');
+    if (btn) btn.click();
+  }
+})();
+</script>
+</body>
+</html>

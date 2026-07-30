@@ -134,6 +134,19 @@ html,body { height:100%; background:var(--neutral-950); font-family:var(--font-s
   transition:background 150ms;
 }
 .create-segment-btn:hover { background:rgba(255,255,255,0.1); }
+/* Segments gate (Freemium) */
+.seg-gate { position:relative; }
+[data-plan="freemium"] .seg-gate-content { filter:blur(4px); -webkit-filter:blur(4px); pointer-events:none; user-select:none; }
+.seg-gate-overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:0 12px; }
+.seg-gate-card { display:flex; align-items:center; gap:13px; padding:11px 14px; border-radius:9999px; background:rgba(15,15,15,0.92); border:1px solid rgba(255,255,255,0.14); box-shadow:0 10px 30px rgba(0,0,0,0.45); max-width:100%; }
+.seg-gate-lk { width:26px; height:26px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--pro-500),var(--pro-400)); }
+.seg-gate-tx { min-width:0; display:flex; flex-direction:column; gap:3px; }
+.seg-gate-tx b { font:700 12.5px/1.2 var(--font-sans); color:#fff; }
+.seg-gate-tx span { font:400 11.5px/1.35 var(--font-sans); color:rgba(255,255,255,0.55); }
+.seg-gate-cta { flex-shrink:0; display:inline-flex; align-items:center; padding:9px 16px; border-radius:9999px; background:linear-gradient(135deg,var(--pro-500),var(--pro-400)); color:#fff; font:700 12px/1 var(--font-sans); text-decoration:none; }
+.seg-gate-cta:hover { opacity:0.9; }
+@media (max-width:900px) { .seg-gate-tx span { display:none; } }
+
 .timeline-hint { font:400 12px/1.5 var(--font-sans); color:rgba(255,255,255,0.4); }
 
 /* ── Right: analysis panel ──────────────────────────────── */
@@ -338,6 +351,16 @@ html,body { height:100%; background:var(--neutral-950); font-family:var(--font-s
 .rider-teaser-cta { display:inline-flex; align-items:center; gap:7px; padding:11px 20px; border-radius:9999px; background:var(--text-1); color:#fff; font:700 12.5px/1 var(--font-sans); text-decoration:none; transition:opacity 150ms; }
 .rider-teaser-cta:hover { opacity:0.9; }
 
+/* Readiness — qualitative Freemium display (color-coded, no exact score) */
+.readiness-row[data-readiness="good"]  { --rd:var(--success-500); }
+.readiness-row[data-readiness="watch"] { --rd:var(--warning-500); }
+.readiness-row[data-readiness="alert"] { --rd:var(--danger-500); }
+.readiness-ring-fill { stroke:var(--rd,var(--success-500)); }
+.readiness-qual { height:5px; border-radius:3px; background:var(--rd,var(--success-500)); }
+.readiness-check { color:var(--rd,var(--success-500)); }
+.readiness-row[data-readiness] .readiness-info-label { color:var(--rd); }
+.readiness-row[data-readiness] .readiness-info-dot { background:var(--rd); }
+
 /* ── Soft gate (progressive reveal) ─────────────────────── */
 .stride-data-gate { position:relative; }
 .stride-data-gate .finding-data-row, .stride-data-gate .finding-bullet { filter:blur(5px); pointer-events:none; user-select:none; }
@@ -518,6 +541,8 @@ html,body { height:100%; background:var(--neutral-950); font-family:var(--font-s
             <span class="timeline-tick">20s</span>
             <span class="timeline-tick">25s</span>
           </div>
+          <div class="seg-gate">
+          <div class="seg-gate-content">
           <div class="timeline-frames">
             <div class="timeline-frame"><img src="../assets/photos/horse-dressage-formal.jpg" alt=""/></div>
             <div class="timeline-frame"><img src="../assets/photos/horse-side-brown.jpg" alt=""/></div>
@@ -534,6 +559,18 @@ html,body { height:100%; background:var(--neutral-950); font-family:var(--font-s
               Create Segment
             </button>
             <span class="timeline-hint">Trim to a single gait or transition to focus the analysis on exactly what you want to see.</span>
+          </div>
+          </div>
+          <div class="seg-gate-overlay fm-only">
+            <div class="seg-gate-card">
+              <span class="seg-gate-lk"><svg width="13" height="13" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.2-2.4"/></svg></span>
+              <div class="seg-gate-tx">
+                <b>Segments are part of Pro</b>
+                <span>Trim to a single gait or transition and analyse exactly what you want.</span>
+              </div>
+              <a class="seg-gate-cta" href="Subscription.html">Unlock Segments</a>
+            </div>
+          </div>
           </div>
 
           <!-- Contextual info banner (neutral) -->
@@ -607,27 +644,36 @@ html,body { height:100%; background:var(--neutral-950); font-family:var(--font-s
           <div class="a-card">
             <div class="a-card-head" style="display:flex;align-items:center;justify-content:space-between;">
               <span style="font:700 15px/1 var(--font-sans);color:var(--text-1);">Readiness Index</span>
-              <a class="a-card-link" href="#" style="margin-top:0">See full data →</a>
+              <a class="a-card-link pro-only" href="#" style="margin-top:0">See full data →</a>
+              <a class="a-card-link fm-only" href="Subscription.html" style="margin-top:0;color:var(--pro-500);display:flex;align-items:center;gap:5px;">
+                <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.2-2.4"/></svg>
+                Unlock exact score →
+              </a>
             </div>
             <div class="a-card-body">
-              <div class="readiness-row">
+              <div class="readiness-row" data-readiness="good">
                 <div class="readiness-ring">
                   <svg width="64" height="64" viewBox="0 0 64 64">
                     <circle cx="32" cy="32" r="26" fill="none" stroke="#E5E7EB" stroke-width="5"/>
-                    <circle cx="32" cy="32" r="26" fill="none" stroke="#22C55E" stroke-width="5"
+                    <circle class="pro-only" cx="32" cy="32" r="26" fill="none" stroke="#22C55E" stroke-width="5"
                       stroke-dasharray="149.6 13.7" stroke-linecap="round" transform="rotate(-90 32 32)"/>
+                    <circle class="fm-only readiness-ring-fill" cx="32" cy="32" r="26" fill="none" stroke-width="5"/>
                   </svg>
-                  <div class="readiness-ring-val">95</div>
+                  <div class="readiness-ring-val pro-only">95</div>
+                  <div class="readiness-ring-val fm-only readiness-check" aria-label="Optimal">
+                    <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
                 </div>
                 <div style="flex:1">
                   <div class="readiness-info-label">
-                    <span style="width:8px;height:8px;border-radius:50%;background:var(--success-500);display:inline-block;flex-shrink:0;"></span>
+                    <span class="readiness-info-dot" style="width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0;"></span>
                     Optimal
                   </div>
-                  <div class="readiness-info-sub">Optimal — landing evenly and moving freely</div>
-                  <div class="readiness-bar">
+                  <div class="readiness-info-sub">Landing evenly and moving freely</div>
+                  <div class="readiness-bar pro-only">
                     <div class="readiness-bar-fill" style="width:95%;background:var(--success-500);"></div>
                   </div>
+                  <div class="readiness-qual fm-only" aria-hidden="true"></div>
                 </div>
               </div>
             </div>
@@ -639,8 +685,8 @@ html,body { height:100%; background:var(--neutral-950); font-family:var(--font-s
               <span class="rider-teaser-lk"><svg width="13" height="13" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.2-2.4"/></svg></span>
               <span>Pro insight</span>
             </div>
-            <div class="rider-teaser-title">You're seeing <em>what</em> your horse did. Pro shows <em>why</em>.</div>
-            <div class="rider-teaser-body">Go beneath the summary: center of mass, joint angles and the full movement loop — the biomechanics behind every stride.</div>
+            <div class="rider-teaser-title">You're seeing <em>what</em> your horse did.<br/>Pro shows <em>why</em>.</div>
+            <div class="rider-teaser-body">Center of mass, joint angles, full movement loop.</div>
             <a class="rider-teaser-cta" href="Subscription.html">
               Unlock Pro
               <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -680,7 +726,7 @@ html,body { height:100%; background:var(--neutral-950); font-family:var(--font-s
             <div class="stride-data-gate-overlay">
               <a class="stride-unlock-btn" href="Subscription.html">
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.2-2.4"/></svg>
-                Unlock full analysis
+                Unlock exact measurements
               </a>
             </div>
             </div>
@@ -704,7 +750,7 @@ html,body { height:100%; background:var(--neutral-950); font-family:var(--font-s
             <div class="stride-data-gate-overlay">
               <a class="stride-unlock-btn" href="Subscription.html">
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.2-2.4"/></svg>
-                Unlock full analysis
+                Unlock exact measurements
               </a>
             </div>
             </div>
@@ -729,7 +775,7 @@ html,body { height:100%; background:var(--neutral-950); font-family:var(--font-s
             <div class="stride-data-gate-overlay">
               <a class="stride-unlock-btn" href="Subscription.html">
                 <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.2-2.4"/></svg>
-                Unlock full analysis
+                Unlock exact measurements
               </a>
             </div>
             </div>
@@ -767,7 +813,7 @@ html,body { height:100%; background:var(--neutral-950); font-family:var(--font-s
               <div class="stride-data-gate-overlay">
                 <a class="stride-unlock-btn" href="Subscription.html">
                   <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.2-2.4"/></svg>
-                  Unlock full analysis
+                  Unlock exact measurements
                 </a>
               </div>
             </div>
@@ -1445,5 +1491,6 @@ document.addEventListener('click', e => {
 });
 </script>
 <script src="freemium-bar.js"></script>
+<script src="plan-toggle.js"></script>
 </body>
 </html>

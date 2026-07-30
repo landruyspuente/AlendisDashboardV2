@@ -1005,7 +1005,7 @@ html,body { height:100%; background:var(--bg); font-family:var(--font-sans); col
         </div>
         <div class="ai-insight-tx">
           <div class="ai-insight-label" id="ai-insight-label">AI Insight · Your Herd</div>
-          <div class="ai-insight-body" id="ai-insight-body">Your herd's stride symmetry improved <strong>+2%</strong> this week. Beat balance in Tölt is now <strong>95.1%</strong>.</div>
+          <div class="ai-insight-body" id="ai-insight-body">Your herd's stride symmetry <strong>improved</strong> this week. Tölt beat balance is <strong>strong</strong>.</div>
           <div class="ai-insight-sub" id="ai-insight-sub">Overall herd performance is trending upward this week.</div>
         </div>
       </div>
@@ -1122,38 +1122,39 @@ html,body { height:100%; background:var(--bg); font-family:var(--font-sans); col
         </div>
         <div style="padding:14px 20px 0;display:flex;align-items:center;justify-content:space-between;">
           <span style="font:700 15px/1 var(--font-sans);color:var(--text-1);">Movement Symmetry Analysis</span>
-          <a href="VideoAnalysis.html" style="font:600 12px/1 var(--font-sans);color:var(--info-600);text-decoration:none;">See full data →</a>
+          <a class="pro-only" href="VideoAnalysis.html" style="font:600 12px/1 var(--font-sans);color:var(--info-600);text-decoration:none;">See full data →</a>
+          <a class="fm-only" href="Subscription.html" style="font:600 12px/1 var(--font-sans);color:var(--pro-500);text-decoration:none;display:flex;align-items:center;gap:5px;"><svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.2-2.4"/></svg>Unlock exact measurements →</a>
         </div>
         <div style="padding:0 20px 16px;">
           <!-- Head Symmetry -->
           <div class="health-metric-row">
             <div class="health-metric-icon"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
             <span class="health-metric-name">Head Symmetry</span>
-            <span><span class="health-metric-num">0.74</span><span class="health-metric-unit">SI</span><span class="health-metric-delta">+2%</span></span>
+            <span class="pro-only"><span class="health-metric-num">0.74</span><span class="health-metric-unit">SI</span><span class="health-metric-delta">+2%</span></span><span class="vos-metric-badge steady fm-only">Steady</span>
           </div>
           <!-- Pelvis Symmetry -->
           <div class="health-metric-row">
             <div class="health-metric-icon"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
             <span class="health-metric-name">Pelvis Symmetry</span>
-            <span><span class="health-metric-num">0.89</span><span class="health-metric-unit">SI</span><span class="health-metric-delta">+1%</span></span>
+            <span class="pro-only"><span class="health-metric-num">0.89</span><span class="health-metric-unit">SI</span><span class="health-metric-delta">+1%</span></span><span class="vos-metric-badge steady fm-only">Steady</span>
           </div>
           <!-- Limb Loading Pattern -->
           <div class="health-metric-row">
             <div class="health-metric-icon"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/></svg></div>
             <span class="health-metric-name">Limb Loading Pattern</span>
-            <span><span class="health-metric-num">76</span><span class="health-metric-unit">%</span></span>
+            <span class="pro-only"><span class="health-metric-num">76</span><span class="health-metric-unit">%</span></span><span class="vos-metric-badge watch fm-only">Watch</span>
           </div>
           <!-- Stride Duration Balance -->
           <div class="health-metric-row">
             <div class="health-metric-icon"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
             <span class="health-metric-name">Stride Duration Balance</span>
-            <span><span class="health-metric-num">94.2</span><span class="health-metric-unit">%</span></span>
+            <span class="pro-only"><span class="health-metric-num">94.2</span><span class="health-metric-unit">%</span></span><span class="vos-metric-badge steady fm-only">Steady</span>
           </div>
           <!-- Limb ROM -->
           <div class="health-metric-row" style="border-bottom:none;">
             <div class="health-metric-icon"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></div>
             <span class="health-metric-name">Limb ROM</span>
-            <span><span class="health-metric-num">14.2</span><span class="health-metric-unit">°</span></span>
+            <span class="pro-only"><span class="health-metric-num">14.2</span><span class="health-metric-unit">°</span></span><span class="vos-metric-badge steady fm-only">Steady</span>
           </div>
         </div>
         <!-- Warning -->
@@ -1862,25 +1863,30 @@ try { window.parent.postMessage({ type: '__edit_mode_available' }, '*'); } catch
 <script>
 /* ── AI Insight follows the selected horse chip ─────────── */
 (function(){
+  const UNLOCK = ' <a href="Subscription.html" style="color:var(--pro-500);text-decoration:none;font-weight:600;white-space:nowrap;">Unlock exact measurements &rarr;</a>';
   const INSIGHTS = {
-    'All':     { label:'AI Insight · Your Herd', body:"Your herd's stride symmetry improved <strong>+2%</strong> this week. Beat balance in Tölt is now <strong>95.1%</strong>.", sub:'Overall herd performance is trending upward this week.' },
-    'Thor':    { label:'AI Insight · Thor',    body:"Thor's stride symmetry is <strong>96.8%</strong> — his best month yet. Tölt beat balance holds steady at <strong>94%</strong>.", sub:'Consistent, even loading across all four limbs.' },
-    'Bella':   { label:'AI Insight · Bella',   body:"Bella's free-walk range of motion is up <strong>+5%</strong>. Dressage cadence is smooth and symmetric.", sub:'Great progress in suppleness over the last 3 sessions.' },
-    'Rökkur':  { label:'AI Insight · Rökkur',  body:"Rökkur's competition-prep beat balance reached <strong>91.5%</strong>. Watch left-fore push-off slightly.", sub:'Nearly competition-ready — one area to monitor.' },
-    'Luna':    { label:'AI Insight · Luna',    body:"Luna's jumping approach symmetry is <strong>88.3%</strong>. Landing impact is even on both forelimbs.", sub:'Solid balance through the warm-up course.' },
-    'Stormur': { label:'AI Insight · Stormur', body:"Stormur's recovery walks show a <strong>+3%</strong> symmetry gain. Loading is normalising well.", sub:'Rehab is trending in the right direction.' },
-    'Dagur':   { label:'AI Insight · Dagur',   body:"Dagur's groundwork foundation is building — stride regularity now <strong>87%</strong>.", sub:'Keep reinforcing rhythm in the next sessions.' },
+    'All':     { label:'AI Insight · Your Herd', body:"Your herd's stride symmetry improved <strong>+2%</strong> this week. Beat balance in Tölt is now <strong>95.1%</strong>.", fm:"Your herd's stride symmetry <strong>improved</strong> this week. Tölt beat balance is <strong>strong</strong>.", sub:'Overall herd performance is trending upward this week.' },
+    'Thor':    { label:'AI Insight · Thor',    body:"Thor's stride symmetry is <strong>96.8%</strong> — his best month yet. Tölt beat balance holds steady at <strong>94%</strong>.", fm:"Thor's stride symmetry is at his <strong>best</strong> this month. Tölt beat balance holds <strong>steady</strong>.", sub:'Consistent, even loading across all four limbs.' },
+    'Bella':   { label:'AI Insight · Bella',   body:"Bella's free-walk range of motion is up <strong>+5%</strong>. Dressage cadence is smooth and symmetric.", fm:"Bella's free-walk range of motion is <strong>up</strong>. Dressage cadence is smooth and symmetric.", sub:'Great progress in suppleness over the last 3 sessions.' },
+    'Rökkur':  { label:'AI Insight · Rökkur',  body:"Rökkur's competition-prep beat balance reached <strong>91.5%</strong>. Watch left-fore push-off slightly.", fm:"Rökkur's competition-prep beat balance is <strong>solid</strong>. Watch left-fore push-off slightly.", sub:'Nearly competition-ready — one area to monitor.' },
+    'Luna':    { label:'AI Insight · Luna',    body:"Luna's jumping approach symmetry is <strong>88.3%</strong>. Landing impact is even on both forelimbs.", fm:"Luna's jumping approach symmetry is <strong>good</strong>. Landing impact is even on both forelimbs.", sub:'Solid balance through the warm-up course.' },
+    'Stormur': { label:'AI Insight · Stormur', body:"Stormur's recovery walks show a <strong>+3%</strong> symmetry gain. Loading is normalising well.", fm:"Stormur's recovery walks show a <strong>symmetry gain</strong>. Loading is normalising well.", sub:'Rehab is trending in the right direction.' },
+    'Dagur':   { label:'AI Insight · Dagur',   body:"Dagur's groundwork foundation is building — stride regularity now <strong>87%</strong>.", fm:"Dagur's groundwork foundation is building — stride regularity is <strong>improving</strong>.", sub:'Keep reinforcing rhythm in the next sessions.' },
     'Breki':   { label:'AI Insight · Breki',   body:"Breki's pelvis movement is well balanced with symmetric propulsion from both hindlimbs.", sub:'A steady, dependable mover this week.' },
   };
   const lbl = document.getElementById('ai-insight-label');
   const body = document.getElementById('ai-insight-body');
   const sub = document.getElementById('ai-insight-sub');
+  let current = 'All';
   function updateInsight(name){
+    current = name;
     const d = INSIGHTS[name] || INSIGHTS['All'];
+    const pro = document.body.getAttribute('data-plan') === 'pro';
     if (lbl) lbl.textContent = d.label;
-    if (body) body.innerHTML = d.body;
+    if (body) body.innerHTML = (!pro && d.fm) ? d.fm + UNLOCK : d.body;
     if (sub) sub.textContent = d.sub;
   }
+  document.addEventListener('alendis:planchange', () => updateInsight(current));
   document.querySelectorAll('.horse-filters .horse-chip').forEach(chip => {
     chip.addEventListener('click', () => {
       document.querySelectorAll('.horse-filters .horse-chip').forEach(c => c.classList.remove('active'));
@@ -1893,5 +1899,6 @@ try { window.parent.postMessage({ type: '__edit_mode_available' }, '*'); } catch
 
 <script src="toast.js"></script>
 <script src="freemium-bar.js"></script>
+<script src="plan-toggle.js"></script>
 </body>
 </html>

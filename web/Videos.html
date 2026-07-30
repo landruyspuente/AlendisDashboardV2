@@ -160,6 +160,33 @@ html,body { height:100%; background:var(--bg); font-family:var(--font-sans); col
 .file-tab:hover { color:var(--text-1); }
 .file-tab.active { color:var(--info-500); border-bottom-color:var(--info-500); font-weight:600; }
 
+.section-head-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+
+/* ── History toggle ───────────────────────────────────────── */
+.history-btn { display:flex; align-items:center; gap:7px; padding:7px 13px; border:1px solid var(--border); border-radius:var(--r-md); background:var(--surface); font:500 12px/1 var(--font-sans); color:var(--text-2); cursor:pointer; transition:border-color 140ms, color 140ms, background 140ms; }
+.history-btn:hover { border-color:var(--border-strong,rgba(0,0,0,0.16)); color:var(--text-1); }
+.history-btn[aria-pressed="true"] { background:var(--info-50,#E0F2FE); border-color:var(--info-500); color:var(--info-600); }
+
+/* ── Group headings in the video list ─────────────────────── */
+.vg-section + .vg-section { margin-top:22px; }
+.vg-head { display:flex; align-items:center; gap:9px; margin-bottom:10px; }
+.vg-head-name { font:700 13px/1 var(--font-sans); color:var(--text-1); }
+.vg-head-count { font:500 11px/1 var(--font-sans); color:var(--text-3); padding:3px 8px; border-radius:9999px; background:var(--bg); }
+.vg-head-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.vg-head-rule { flex:1; height:1px; background:var(--border); }
+tr.vt-group td { padding:14px 12px 8px; background:transparent; border-bottom:1px solid var(--border); }
+tr.vt-group:first-child td { padding-top:4px; }
+.vt-group-inner { display:flex; align-items:center; gap:9px; }
+#videos-grid { grid-template-columns:1fr; gap:0; }
+.vg-inner { display:grid; grid-template-columns:repeat(auto-fill,minmax(232px,1fr)); gap:16px; }
+
+/* ── Folders disclosure ───────────────────────────────────── */
+.folders-disclosure { display:flex; align-items:center; gap:8px; border:none; background:none; padding:0; cursor:pointer; }
+.folders-disclosure .fd-caret { color:var(--text-3); transition:transform 160ms; }
+.folders-disclosure[aria-expanded="false"] .fd-caret { transform:rotate(-90deg); }
+.fd-count { font:500 11px/1 var(--font-sans); color:var(--text-3); padding:3px 8px; border-radius:9999px; background:var(--bg); }
+#folders-row.collapsed { display:none; }
+
 /* ── Folder cards (new style) ─────────────────────────────── */
 .folders-section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
 .folders-section-title { font:700 16px/1 var(--font-sans); color:var(--text-1); }
@@ -175,17 +202,14 @@ html,body { height:100%; background:var(--bg); font-family:var(--font-sans); col
 .folder-cards-row { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:32px; }
 
 .folder-card-new {
-  width:220px; flex-shrink:0;
+  flex-shrink:0; display:flex; align-items:center; gap:12px;
   background:var(--surface); border:1px solid var(--border);
-  border-radius:var(--r-xl); padding:16px;
+  border-radius:var(--r-xl); padding:10px 16px 10px 10px;
   cursor:pointer; transition:box-shadow 150ms, border-color 150ms;
-  position:relative;
 }
 .folder-card-new:hover { border-color:var(--border-strong); box-shadow:0 2px 12px rgba(0,0,0,0.07); }
-
-.folder-card-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:14px; }
 .folder-card-icon {
-  width:44px; height:44px; border-radius:var(--r-md);
+  width:38px; height:38px; border-radius:var(--r-md);
   display:flex; align-items:center; justify-content:center; flex-shrink:0;
 }
 .folder-card-badges { display:flex; align-items:center; gap:6px; }
@@ -197,8 +221,9 @@ html,body { height:100%; background:var(--bg); font-family:var(--font-sans); col
 .folder-card-menu { color:var(--text-dis); cursor:pointer; padding:2px; }
 .folder-card-menu:hover { color:var(--text-2); }
 
-.folder-card-name { font:700 14px/1.3 var(--font-sans); color:var(--text-1); margin-bottom:8px; }
-.folder-card-meta { display:flex; align-items:center; gap:6px; font:400 12px/1 var(--font-sans); color:var(--text-3); }
+.folder-card-tx { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.folder-card-name { font:700 14px/1.3 var(--font-sans); color:var(--text-1); white-space:nowrap; }
+.folder-card-count { font:500 12px/1 var(--font-sans); color:var(--text-3); white-space:nowrap; }
 .folder-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
 
 /* ── Horse folder chips ───────────────────────────────────── */
@@ -589,14 +614,18 @@ html,body { height:100%; background:var(--bg); font-family:var(--font-sans); col
         <!-- ── File tabs ──────────────────────────────────── -->
         <div class="file-tabs">
           <button class="file-tab active">All Files</button>
-          <button class="file-tab">Folders</button>
           <button class="file-tab">Videos</button>
+          <button class="file-tab">Folders</button>
           <button class="file-tab">Shared with me</button>
         </div>
 
         <!-- ── Folders ────────────────────────────────────── -->
         <div class="folders-section-head" id="folders-head">
-          <span class="folders-section-title">Folders</span>
+          <button class="folders-disclosure" id="folders-toggle" aria-expanded="true">
+            <svg class="fd-caret" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            <span class="folders-section-title">Folders</span>
+            <span class="fd-count" id="folders-count"></span>
+          </button>
           <button class="new-folder-btn">
             <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
             NEW FOLDER
@@ -658,9 +687,12 @@ html,body { height:100%; background:var(--bg); font-family:var(--font-sans); col
 
         <!-- ── Recent Videos ──────────────────────────────── -->
         <div id="recent-videos-section">
-        <div id="recent-videos-head" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-          <div class="section-label" style="margin-bottom:0">Recent Videos</div>
-          <a href="#" style="font:500 12px/1 var(--font-sans);color:var(--info-600);text-decoration:none;">See all →</a>
+        <div id="recent-videos-head" class="section-head-row">
+          <div class="section-label" style="margin-bottom:0" id="videos-section-label">Recent Videos</div>
+          <button class="history-btn" id="history-btn" aria-pressed="false">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+            <span id="history-btn-label">View history by date</span>
+          </button>
         </div>
         <!-- Table / list view (default) -->
         <div class="video-table-wrap" id="videos-table-wrap">
@@ -700,6 +732,22 @@ html,body { height:100%; background:var(--bg); font-family:var(--font-sans); col
             <span class="ve-hint"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M4 18l4-9 3 5 3-7 3 8"/><path d="M2 20h20"/></svg>Walk, trot or canter</span>
           </div>
         </div>
+
+        <!-- ── Shared: empty state ────────────────────────── -->
+        <div class="videos-empty" id="shared-empty">
+          <div class="ve-ic">
+            <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M16 11a4 4 0 1 0-4-4"/><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/><path d="M17 14h1a4 4 0 0 1 4 4v3"/></svg>
+          </div>
+          <div class="ve-title">No shared videos</div>
+          <div class="ve-body">Nothing has been shared with you yet. When a trainer, vet or fellow rider shares a session, it will show up here.</div>
+          <div class="ve-actions">
+            <a class="ve-cta" href="Upload.html">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Upload your own video
+            </a>
+            <a class="ve-ghost" href="Horses.html">Manage shared access</a>
+          </div>
+        </div>
         </div><!-- /recent-videos-section -->
 
       </div>
@@ -710,17 +758,17 @@ html,body { height:100%; background:var(--bg); font-family:var(--font-sans); col
 <script>
 /* ── Data ─────────────────────────────────────────────────── */
 const VIDEOS = [
-  { title:'evening_ride_apr23.mp4',        date:'Apr 23, 2026', status:'uploading',  progress:62, eta:'about 40s left', cover:'../assets/photos/horse-center-bay.jpg',     duration:'—',     size:'214 MB', folder:'Training Sessions',   folderColor:'#0EA5E9' },
-  { title:'schooling_transitions_04.mp4',  date:'Apr 23, 2026', status:'analyzing',  eta:'about 60s',       cover:'../assets/photos/horse-warmup-bay.jpg',     duration:'01:52', size:'176 MB', folder:'Gait Analysis',       folderColor:'#22C55E' },
-  { title:'hack_out_river_path.mp4',       date:'Apr 22, 2026', status:'failed',     error:'Upload interrupted — connection lost at 80%.', cover:'../assets/photos/horse-jumping-bay.jpg', duration:'—', size:'305 MB', folder:'Training Sessions', folderColor:'#0EA5E9' },
-  { title:'championship_final_run_001.mp4', date:'Mar 22, 2026', status:'analyzed',   cover:'../assets/photos/horse-dark-trot.jpg',      duration:'02:34', size:'248 MB', folder:'Championships 2025', folderColor:'#F59E0B' },
-  { title:'trot_training_session_12.mp4',   date:'Mar 21, 2026', status:'analyzed',   cover:'../assets/photos/horse-dressage-formal.jpg',duration:'05:12', size:'512 MB', folder:'Training Sessions',   folderColor:'#0EA5E9' },
-  { title:'gait_analysis_march_03.mp4',     date:'Mar 20, 2026', status:'processing', cover:'../assets/photos/horse-side-brown.jpg',     duration:'01:45', size:'167 MB', folder:'Gait Analysis',       folderColor:'#22C55E' },
-  { title:'warm_up_session_morning.mp4',    date:'Mar 19, 2026', status:'pending',    cover:'../assets/photos/horse-jumping-bay.jpg',    duration:'08:22', size:'820 MB', folder:'Training Sessions',   folderColor:'#0EA5E9' },
-  { title:'competition_qualifying_r2.mp4',  date:'Mar 18, 2026', status:'analyzed',   cover:'../assets/photos/horse-training-lead.jpg',  duration:'03:17', size:'321 MB', folder:'Championships 2025', folderColor:'#F59E0B' },
-  { title:'gallop_speed_test_004.mp4',      date:'Mar 17, 2026', status:'pending',    cover:'../assets/photos/horse-center-bay.jpg',     duration:'00:58', size:'94 MB',  folder:'Gait Analysis',       folderColor:'#22C55E' },
-  { title:'canter_session_21.mp4',          date:'Apr 28, 2025', status:'analyzed',   cover:'../assets/photos/horse-warmup-bay.jpg',     duration:'01:33', size:'188 MB', folder:'Training Sessions',   folderColor:'#0EA5E9' },
-  { title:'pace_14_field.mp4',              date:'Apr 28, 2025', status:'analyzed',   cover:'../assets/photos/horse-white-riding.jpg',   duration:'02:01', size:'241 MB', folder:'Championships 2025', folderColor:'#F59E0B' },
+  { horse:'Thor', title:'evening_ride_apr23.mp4',        date:'Apr 23, 2026', status:'uploading',  progress:62, eta:'about 40s left', cover:'../assets/photos/horse-center-bay.jpg',     duration:'—',     size:'214 MB', folder:'Training Sessions',   folderColor:'#0EA5E9' },
+  { horse:'Bella', title:'schooling_transitions_04.mp4',  date:'Apr 23, 2026', status:'analyzing',  eta:'about 60s',       cover:'../assets/photos/horse-warmup-bay.jpg',     duration:'01:52', size:'176 MB', folder:'Gait Analysis',       folderColor:'#22C55E' },
+  { horse:'Luna', title:'hack_out_river_path.mp4',       date:'Apr 22, 2026', status:'failed',     error:'Upload interrupted — connection lost at 80%.', cover:'../assets/photos/horse-jumping-bay.jpg', duration:'—', size:'305 MB', folder:'Training Sessions', folderColor:'#0EA5E9' },
+  { horse:'Rökkur', title:'championship_final_run_001.mp4', date:'Mar 22, 2026', status:'analyzed',   cover:'../assets/photos/horse-dark-trot.jpg',      duration:'02:34', size:'248 MB', folder:'Championships 2025', folderColor:'#F59E0B' },
+  { horse:'Thor', title:'trot_training_session_12.mp4',   date:'Mar 21, 2026', status:'analyzed',   cover:'../assets/photos/horse-dressage-formal.jpg',duration:'05:12', size:'512 MB', folder:'Training Sessions',   folderColor:'#0EA5E9' },
+  { horse:'Bella', title:'gait_analysis_march_03.mp4',     date:'Mar 20, 2026', status:'processing', cover:'../assets/photos/horse-side-brown.jpg',     duration:'01:45', size:'167 MB', folder:'Gait Analysis',       folderColor:'#22C55E' },
+  { horse:'Luna', title:'warm_up_session_morning.mp4',    date:'Mar 19, 2026', status:'pending',    cover:'../assets/photos/horse-jumping-bay.jpg',    duration:'08:22', size:'820 MB', folder:'Training Sessions',   folderColor:'#0EA5E9' },
+  { horse:'Rökkur', title:'competition_qualifying_r2.mp4',  date:'Mar 18, 2026', status:'analyzed',   cover:'../assets/photos/horse-training-lead.jpg',  duration:'03:17', size:'321 MB', folder:'Championships 2025', folderColor:'#F59E0B' },
+  { horse:'Stormur', title:'gallop_speed_test_004.mp4',      date:'Mar 17, 2026', status:'pending',    cover:'../assets/photos/horse-center-bay.jpg',     duration:'00:58', size:'94 MB',  folder:'Gait Analysis',       folderColor:'#22C55E' },
+  { horse:'Thor', title:'canter_session_21.mp4',          date:'Apr 28, 2025', status:'analyzed',   cover:'../assets/photos/horse-warmup-bay.jpg',     duration:'01:33', size:'188 MB', folder:'Training Sessions',   folderColor:'#0EA5E9' },
+  { horse:'Rökkur', title:'pace_14_field.mp4',              date:'Apr 28, 2025', status:'analyzed',   cover:'../assets/photos/horse-white-riding.jpg',   duration:'02:01', size:'241 MB', folder:'Championships 2025', folderColor:'#F59E0B' },
 ];
 
 /* ── Render folder cards ────────────────────────────────── */
@@ -729,7 +777,7 @@ const FOLDERS = [
   { name:'Training Sessions',  count:58, color:'#0EA5E9', bg:'#E0F2FE', ai:false },
   { name:'Gait Analysis',      count:16, color:'#22C55E', bg:'#DCFCE7', ai:true  },
   { name:'Archived',           count:87, color:'#F97316', bg:'#FFEDD5', ai:false },
-  { name:'Shared by Trainer',  count:12, color:'#8B5CF6', bg:'#EDE9FE', ai:false },
+  { name:'Clinic Sessions',    count:12, color:'#8B5CF6', bg:'#EDE9FE', ai:false },
 ];
 /* ── Folder panel logic ─────────────────────────────────── */
 let folderView = 'list';
@@ -831,27 +879,15 @@ FOLDERS.forEach((f, idx) => {
   el.className = 'folder-card-new';
   if (idx < 3) el.style.cursor = 'pointer';
   el.innerHTML = `
-    <div class="folder-card-top">
-      <div class="folder-card-icon" style="background:${f.bg};">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-          <rect x="3" y="6" width="18" height="13" rx="2" fill="${f.color}" opacity="0.2"/>
-          <rect x="3" y="9" width="18" height="10" rx="2" fill="${f.color}" opacity="0.4"/>
-          <line x1="7" y1="13" x2="17" y2="13" stroke="${f.color}" stroke-width="1.8" stroke-linecap="round"/>
-          <line x1="7" y1="16" x2="13" y2="16" stroke="${f.color}" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div class="folder-card-badges">
-        ${f.ai ? '<span class="folder-ai-badge">AI</span>' : ''}
-        <span class="folder-card-menu">
-          <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
-        </span>
-      </div>
+    <div class="folder-card-icon" style="background:${f.bg};">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${f.color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 8V6a2 2 0 0 1 2-2h3.6a2 2 0 0 1 1.4.6L11.4 6H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z"/>
+      </svg>
     </div>
-    <div class="folder-card-name">${f.name}</div>
-    <div class="folder-card-meta">
-      <span>${f.count} videos</span>
-      <span class="folder-dot" style="background:${f.color};margin-left:auto;"></span>
-    </div>
+    <span class="folder-card-tx">
+      <span class="folder-card-name">${f.name}</span>
+      <span class="folder-card-count">${f.count} videos</span>
+    </span>
   `;
   if (idx < 3) el.addEventListener('click', () => openFolderPanel(f));
   fRow.appendChild(el);
@@ -919,6 +955,27 @@ function videoBody(v) {
     <div class="video-meta"><span>${v.folder}</span><span class="video-meta-sep"></span><span>${v.duration}</span></div>`;
 }
 
+/* ── Grouping ───────────────────────────────────────────── */
+const GROUP_KEY = 'alendis.videos.groupBy';
+let groupBy = (function(){ try { return localStorage.getItem(GROUP_KEY) === 'date' ? 'date' : 'none'; } catch(e){ return 'none'; } })();
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function monthLabel(d) {
+  const p = new Date(d);
+  return isNaN(p) ? d : MONTHS[p.getMonth()] + ' ' + p.getFullYear();
+}
+/* Returns [{name, color, items}] — name empty means "no heading". */
+function groupsOf(list) {
+  if (groupBy === 'none') return [{ name:'', items:list.slice() }];
+  const order = [];
+  const map = new Map();
+  list.forEach(v => {
+    const key = monthLabel(v.date);
+    if (!map.has(key)) { map.set(key, { name:key, color:null, items:[] }); order.push(key); }
+    map.get(key).items.push(v);
+  });
+  return order.map(k => map.get(k));
+}
+
 /* ── Render table + grid ────────────────────────────────── */
 const forceEmpty = new URLSearchParams(location.search).has('empty');
 function renderAll() {
@@ -946,7 +1003,14 @@ function renderAll() {
 
   const tbody = document.getElementById('videos-tbody');
   tbody.innerHTML = '';
-  VIDEOS.forEach(v => {
+  groupsOf(VIDEOS).forEach(g => {
+  if (g.name) {
+    const gr = document.createElement('tr');
+    gr.className = 'vt-group';
+    gr.innerHTML = `<td colspan="7"><div class="vt-group-inner">${g.color ? `<span class="vg-head-dot" style="background:${g.color}"></span>` : ''}<span class="vg-head-name">${g.name}</span><span class="vg-head-count">${g.items.length}</span></div></td>`;
+    tbody.appendChild(gr);
+  }
+  g.items.forEach(v => {
     const tr = document.createElement('tr');
     if (v.status === 'analyzed' || v.status === 'pending') { tr.style.cursor = 'pointer'; tr.onclick = () => window.location = 'VideoAnalysis.html'; }
     const actionCell = v.status === 'failed'
@@ -962,22 +1026,38 @@ function renderAll() {
       <td>${actionCell}</td>`;
     tbody.appendChild(tr);
   });
+  });
 
   const vGrid = document.getElementById('videos-grid');
   vGrid.innerHTML = '';
-  VIDEOS.forEach(v => {
-    const el = document.createElement('div');
-    el.className = 'video-card';
-    if (v.status === 'analyzed' || v.status === 'pending') { el.style.cursor = 'pointer'; el.onclick = () => window.location = 'VideoAnalysis.html'; }
-    const busy = (v.status === 'uploading' || v.status === 'analyzing' || v.status === 'processing');
-    const thumbCls = v.status === 'failed' ? 'video-thumb state-failed' : (busy ? 'video-thumb state-busy' : 'video-thumb');
-    el.innerHTML = `<div class="${thumbCls}">${videoThumb(v)}</div><div class="video-body">${videoBody(v)}</div>`;
-    vGrid.appendChild(el);
+  groupsOf(VIDEOS).forEach(g => {
+    const sec = document.createElement('div');
+    sec.className = 'vg-section';
+    const inner = document.createElement('div');
+    inner.className = 'vg-inner';
+    if (g.name) {
+      const h = document.createElement('div');
+      h.className = 'vg-head';
+      h.innerHTML = `${g.color ? `<span class="vg-head-dot" style="background:${g.color}"></span>` : ''}<span class="vg-head-name">${g.name}</span><span class="vg-head-count">${g.items.length}</span><span class="vg-head-rule"></span>`;
+      sec.appendChild(h);
+    }
+    g.items.forEach(v => {
+      const el = document.createElement('div');
+      el.className = 'video-card';
+      if (v.status === 'analyzed' || v.status === 'pending') { el.style.cursor = 'pointer'; el.onclick = () => window.location = 'VideoAnalysis.html'; }
+      const busy = (v.status === 'uploading' || v.status === 'analyzing' || v.status === 'processing');
+      const thumbCls = v.status === 'failed' ? 'video-thumb state-failed' : (busy ? 'video-thumb state-busy' : 'video-thumb');
+      el.innerHTML = `<div class="${thumbCls}">${videoThumb(v)}</div><div class="video-body">${videoBody(v)}</div>`;
+      inner.appendChild(el);
+    });
+    sec.appendChild(inner);
+    vGrid.appendChild(sec);
   });
 }
 
-function retryUpload(title) { const v = VIDEOS.find(x => x.title === title); if (!v) return; v.status = 'uploading'; v.progress = 8; v.eta = 'about 50s left'; delete v.error; renderAll(); }
-function deleteVideo(title) { const i = VIDEOS.findIndex(x => x.title === title); if (i > -1) { VIDEOS.splice(i, 1); renderAll(); } }
+function reapplyTab() { if (typeof applyFileTab === 'function' && typeof fileTab !== 'undefined') applyFileTab(fileTab); }
+function retryUpload(title) { const v = VIDEOS.find(x => x.title === title); if (!v) return; v.status = 'uploading'; v.progress = 8; v.eta = 'about 50s left'; delete v.error; renderAll(); reapplyTab(); }
+function deleteVideo(title) { const i = VIDEOS.findIndex(x => x.title === title); if (i > -1) { VIDEOS.splice(i, 1); renderAll(); reapplyTab(); } }
 
 renderAll();
 
@@ -985,21 +1065,101 @@ renderAll();
 document.getElementById('view-list').addEventListener('click', function() {
   this.classList.add('active');
   document.getElementById('view-grid').classList.remove('active');
-  document.getElementById('videos-table-wrap').style.display = 'block';
-  document.getElementById('videos-grid').style.display = 'none';
+  if (typeof applyFileTab === 'function') applyFileTab(fileTab);
 });
 document.getElementById('view-grid').addEventListener('click', function() {
   this.classList.add('active');
   document.getElementById('view-list').classList.remove('active');
-  document.getElementById('videos-table-wrap').style.display = 'none';
-  document.getElementById('videos-grid').style.display = 'grid';
+  if (typeof applyFileTab === 'function') applyFileTab(fileTab);
 });
 
+/* ── History-by-date toggle ─────────────────────────────── */
+(function(){
+  const btn = document.getElementById('history-btn');
+  const lbl = document.getElementById('history-btn-label');
+  const title = document.getElementById('videos-section-label');
+  if (!btn) return;
+  function paint(){
+    const on = groupBy === 'date';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (lbl) lbl.textContent = on ? 'Back to recent' : 'View history by date';
+    if (title) title.textContent = on ? 'History by date' : 'Recent Videos';
+  }
+  paint();
+  btn.addEventListener('click', function(){
+    groupBy = (groupBy === 'date') ? 'none' : 'date';
+    try { localStorage.setItem(GROUP_KEY, groupBy); } catch(e){}
+    paint();
+    renderAll();
+    reapplyTab();
+  });
+})();
+
+/* ── Folders disclosure (state remembered) ──────────────── */
+(function(){
+  const KEY = 'alendis.videos.foldersOpen';
+  const btn = document.getElementById('folders-toggle');
+  const row = document.getElementById('folders-row');
+  const count = document.getElementById('folders-count');
+  if (!btn || !row) return;
+  if (count) count.textContent = FOLDERS.length;
+  let open;
+  try { open = localStorage.getItem(KEY) !== '0'; } catch(e){ open = true; }
+  function paint(){
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    row.classList.toggle('collapsed', !open);
+  }
+  paint();
+  btn.addEventListener('click', function(){
+    open = !open;
+    try { localStorage.setItem(KEY, open ? '1' : '0'); } catch(e){}
+    paint();
+  });
+  // The Folders tab is meaningless collapsed — always expand there.
+  window.expandFolders = function(){ if (!open) { open = true; try { localStorage.setItem(KEY,'1'); } catch(e){} paint(); } };
+})();
+
 /* ── File tabs ──────────────────────────────────────────── */
+/* Demo data: nothing has been shared with this account yet. */
+const SHARED_VIDEOS = [];
+let fileTab = 'all';
+function show(id, on, disp) { const n = document.getElementById(id); if (n) n.style.display = on ? (disp || '') : 'none'; }
+function applyFileTab(name) {
+  fileTab = name;
+  const foldersOn = (name === 'all' || name === 'folders');
+  const videosOn  = (name === 'all' || name === 'videos');
+  const sharedOn  = (name === 'shared');
+  show('folders-head', foldersOn);
+  show('folders-row', foldersOn);
+  show('recent-videos-head', videosOn);
+  show('videos-empty', false);
+  const se = document.getElementById('shared-empty');
+  if (se) se.classList.remove('show');
+  if (sharedOn) {
+    show('videos-table-wrap', false);
+    show('videos-grid', false);
+    if (se && SHARED_VIDEOS.length === 0) se.classList.add('show');
+    show('folder-panel', false);
+    show('recent-videos-section', true, 'block');
+    return;
+  }
+  if (videosOn) {
+    const gridActive = document.getElementById('view-grid').classList.contains('active');
+    show('videos-table-wrap', !gridActive, 'block');
+    show('videos-grid', gridActive, 'grid');
+  } else {
+    show('videos-table-wrap', false);
+    show('videos-grid', false);
+  }
+  if (name === 'folders' && typeof window.expandFolders === 'function') window.expandFolders();
+  if (document.getElementById('folder-panel').style.display !== 'none') closeFolderPanel();
+}
 document.querySelectorAll('.file-tab').forEach(tab => {
   tab.addEventListener('click', function() {
     document.querySelectorAll('.file-tab').forEach(t => t.classList.remove('active'));
     this.classList.add('active');
+    const m = { 'All Files':'all', 'Folders':'folders', 'Videos':'videos', 'Shared with me':'shared' };
+    applyFileTab(m[this.textContent.trim()] || 'all');
   });
 });
 
@@ -1017,5 +1177,6 @@ document.addEventListener('click', e => {
 </script>
 <script src="toast.js"></script>
 <script src="freemium-bar.js"></script>
+<script src="plan-toggle.js"></script>
 </body>
 </html>

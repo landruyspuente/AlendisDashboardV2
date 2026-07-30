@@ -351,9 +351,11 @@ html,body { height:100%; background:var(--bg); font-family:var(--font-sans); col
       </div>
       <div class="summary-stat">
         <div class="summary-stat-inner">
-          <div class="summary-val"><span class="summary-dot" style="background:#8B5CF6"></span>93.6<span style="font-size:14px;font-weight:500;color:var(--text-3)">%</span></div>
+          <div class="summary-val pro-only"><span class="summary-dot" style="background:#8B5CF6"></span>93.6<span style="font-size:14px;font-weight:500;color:var(--text-3)">%</span></div>
+          <div class="summary-val fm-only" style="font-size:22px"><span class="summary-dot" style="background:#22C55E"></span>Strong</div>
           <div class="summary-label">Avg. Symmetry</div>
-          <div class="summary-sub">herd average</div>
+          <div class="summary-sub pro-only">herd average</div>
+          <div class="summary-sub fm-only"><a href="Subscription.html" style="color:var(--pro-500,#2563EB);text-decoration:none;font-weight:600;">Unlock exact measurements →</a></div>
         </div>
       </div>
       <div class="summary-stat">
@@ -569,5 +571,6 @@ document.addEventListener('click', e => {
 });
 </script>
 <script src="freemium-bar.js"></script>
+<script src="plan-toggle.js"></script>
 </body>
 </html>

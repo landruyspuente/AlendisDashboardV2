@@ -200,6 +200,13 @@ html,body { height:100%; background:var(--bg); font-family:var(--font-sans); col
 .lock-cta:hover { opacity:0.92; }
 .lock-note { font:400 11px/1.4 var(--font-sans); color:var(--text-dis); margin-top:11px; }
 
+/* Pro: the player actually plays */
+.vod-play-state { position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:13px; }
+.vod-play-ic { width:66px; height:66px; border-radius:50%; background:rgba(255,255,255,0.92); color:#111; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(0,0,0,0.4); }
+.vod-play-tx { font:600 12px/1 var(--font-sans); letter-spacing:1px; text-transform:uppercase; color:rgba(255,255,255,0.8); }
+.vod-play-bar { width:240px; height:4px; border-radius:2px; background:rgba(255,255,255,0.25); overflow:hidden; }
+.vod-play-bar span { display:block; width:34%; height:100%; border-radius:2px; background:#fff; }
+
 /* ── Responsive ─────────────────────────────────────────── */
 @media (max-width:1200px) { .vod-row { grid-template-columns:repeat(3,1fr); } }
 @media (max-width:900px)  { .vod-row { grid-template-columns:repeat(2,1fr); } }
@@ -350,7 +357,7 @@ html,body { height:100%; background:var(--bg); font-family:var(--font-sans); col
         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
     </div>
-    <div class="lock-card">
+    <div class="lock-card fm-only">
       <div class="lock-ic">
         <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </div>
@@ -367,6 +374,13 @@ html,body { height:100%; background:var(--bg); font-family:var(--font-sans); col
         <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </a>
       <div class="lock-note">Cancel anytime</div>
+    </div>
+    <div class="vod-play-state pro-only">
+      <div class="vod-play-ic">
+        <svg width="26" height="26" fill="currentColor" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+      </div>
+      <div class="vod-play-tx">Now playing</div>
+      <div class="vod-play-bar"><span></span></div>
     </div>
   </div>
 </div>
@@ -501,5 +515,6 @@ function closeVODPlayer() {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeVODPlayer(); });
 </script>
 <script src="freemium-bar.js"></script>
+<script src="plan-toggle.js"></script>
 </body>
 </html>

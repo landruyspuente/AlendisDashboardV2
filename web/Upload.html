@@ -463,12 +463,23 @@ const FREE_LIMIT = 2;
 function getUsed() { return parseInt(localStorage.getItem('alendis_analyses_used') || '1', 10); }
 function setUsed(n) { localStorage.setItem('alendis_analyses_used', String(n)); }
 
+function isPro() { return document.body.getAttribute('data-plan') === 'pro'; }
 function applyUsage() {
   const used = Math.min(getUsed(), FREE_LIMIT);
   const remaining = FREE_LIMIT - used;
   document.getElementById('usage-count').textContent = used + ' / ' + FREE_LIMIT + ' analyses';
   document.getElementById('usage-fill').style.width = (used / FREE_LIMIT * 100) + '%';
 
+  if (isPro()) {
+    // Pro has no analysis cap — never gate the form.
+    document.getElementById('form-card').style.display = '';
+    document.getElementById('locked-card').style.display = 'none';
+    const n = document.getElementById('free-note');
+    const t = document.getElementById('free-note-tx');
+    if (n) n.classList.remove('last');
+    if (t) t.textContent = 'Unlimited analyses included with Pro';
+    return;
+  }
   if (remaining <= 0) {
     document.getElementById('form-card').style.display = 'none';
     document.getElementById('locked-card').style.display = 'block';
@@ -485,6 +496,8 @@ function applyUsage() {
     tx.textContent = remaining + ' of ' + FREE_LIMIT + ' free analyses remaining';
   }
 }
+
+document.addEventListener('alendis:planchange', applyUsage);
 
 /* ── File handling ──────────────────────────────────────── */
 let hasFile = false;
@@ -580,7 +593,7 @@ function confirmNewHorse() {
 function refreshStart() { document.getElementById('btn-start').disabled = !hasFile; }
 function startAnalysis() {
   if (!hasFile) return;
-  setUsed(Math.min(getUsed() + 1, FREE_LIMIT));
+  if (!isPro()) setUsed(Math.min(getUsed() + 1, FREE_LIMIT));
   const sessionTitle = document.getElementById('session').value || 'New Session';
   const horseObj = [...HORSES, ...extraHorses].find(h => h.id === selectedHorse);
   const horseName = horseObj ? horseObj.name : 'New horse';
@@ -659,6 +672,7 @@ applyUsage();
 renderChips();
 </script>
 <script src="freemium-bar.js"></script>
+<script src="plan-toggle.js"></script>
 <!-- Analysis popup card -->
 <div class="an-overlay" id="an-overlay">
   <div class="an-card">
